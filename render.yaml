@@ -19,12 +19,4 @@ services:
       - key: PGSSLMODE
         value: require
       - key: DATABASE_URL
-        fromDatabase:
-          name: boogram-db
-          property: connectionString
-
-databases:
-  - name: boogram-db
-    databaseName: boogram
-    user: boogram
-    plan: basic-256mb
+        sync: false
