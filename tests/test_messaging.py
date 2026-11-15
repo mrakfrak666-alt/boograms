@@ -1,0 +1,132 @@
+import os
+import sqlite3
+import tempfile
+import unittest
+
+from app import app, initialize_database, normalize_database_url, socketio
+
+
+class MessengerIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.database_path = os.path.join(self.temp_dir.name, "test.sqlite3")
+        self.original_database_path = app.config["DATABASE_PATH"]
+        app.config.update(TESTING=True, DATABASE_PATH=self.database_path, SECRET_KEY="test-only-secret")
+        app.extensions["boogram_online_users"].clear()
+        initialize_database(self.database_path)
+        self.addCleanup(self.cleanup)
+
+    def cleanup(self):
+        app.extensions["boogram_online_users"].clear()
+        app.config["DATABASE_PATH"] = self.original_database_path
+        self.temp_dir.cleanup()
+
+    def register(self, username, display_name, password):
+        client = app.test_client()
+        csrf = client.get("/api/me").json["csrf_token"]
+        response = client.post(
+            "/api/register",
+            json={"username": username, "display_name": display_name, "password": password},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(response.status_code, 201, response.json)
+        return client, response.json["csrf_token"], response.json["user"]
+
+    def test_private_socket_delivery_and_history_survive_login(self):
+        alice, alice_csrf, alice_user = self.register("alice_test", "Alice Test", "alice-password-123")
+        bob, bob_csrf, bob_user = self.register("bob_test", "Bob Test", "bob-password-123")
+
+        with sqlite3.connect(self.database_path) as db:
+            password_hash = db.execute("SELECT password_hash FROM users WHERE username = 'alice_test'").fetchone()[0]
+        self.assertNotEqual(password_hash, "alice-password-123")
+
+        conversation_response = alice.post(
+            "/api/conversations",
+            json={"username": "bob_test"},
+            headers={"X-CSRF-Token": alice_csrf},
+        )
+        self.assertEqual(conversation_response.status_code, 201, conversation_response.json)
+        conversation_id = conversation_response.json["conversation"]["id"]
+        bob_conversations = bob.get("/api/conversations").json["conversations"]
+        self.assertEqual([item["id"] for item in bob_conversations], [conversation_id])
+
+        alice_socket = socketio.test_client(app, flask_test_client=alice)
+        bob_socket = socketio.test_client(app, flask_test_client=bob)
+        self.addCleanup(lambda: alice_socket.disconnect() if alice_socket.is_connected() else None)
+        self.addCleanup(lambda: bob_socket.disconnect() if bob_socket.is_connected() else None)
+        self.assertTrue(alice_socket.is_connected())
+        self.assertTrue(bob_socket.is_connected())
+        alice_socket.emit("join_conversation", {"conversation_id": conversation_id}, callback=True)
+        bob_socket.emit("join_conversation", {"conversation_id": conversation_id}, callback=True)
+
+        sent = alice_socket.emit(
+            "send_message",
+            {"conversation_id": conversation_id, "text": "A real message over the socket", "csrf_token": alice_csrf},
+            callback=True,
+        )
+        self.assertTrue(sent["ok"], sent)
+        received = [event["args"][0] for event in bob_socket.get_received() if event["name"] == "new_message"]
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0]["text"], "A real message over the socket")
+        self.assertEqual(received[0]["sender_id"], alice_user["id"])
+        self.assertEqual(received[0]["from"], "them")
+
+        self.assertTrue(alice.get("/api/conversations").json["conversations"][0]["online"])
+        self.assertTrue(bob.get("/api/conversations").json["conversations"][0]["online"])
+        history = bob.get(f"/api/conversations/{conversation_id}/messages").json["messages"]
+        self.assertEqual([message["text"] for message in history], ["A real message over the socket"])
+        self.assertEqual(history[0]["sender_id"], alice_user["id"])
+
+        outsider, outsider_csrf, _ = self.register("outsider_test", "Outsider Test", "outsider-password-123")
+        self.assertEqual(outsider.get(f"/api/conversations/{conversation_id}/messages").status_code, 404)
+        outsider_socket = socketio.test_client(app, flask_test_client=outsider)
+        self.addCleanup(lambda: outsider_socket.disconnect() if outsider_socket.is_connected() else None)
+        joined = outsider_socket.emit("join_conversation", {"conversation_id": conversation_id}, callback=True)
+        self.assertFalse(joined["ok"])
+        rejected = outsider_socket.emit(
+            "send_message",
+            {"conversation_id": conversation_id, "text": "This must not arrive", "csrf_token": outsider_csrf},
+            callback=True,
+        )
+        self.assertFalse(rejected["ok"])
+
+        alice_socket.disconnect()
+        bob_socket.disconnect()
+        outsider_socket.disconnect()
+        self.assertFalse(alice.get("/api/conversations").json["conversations"][0]["online"])
+
+        returning_alice = app.test_client()
+        login_csrf = returning_alice.get("/api/me").json["csrf_token"]
+        login = returning_alice.post(
+            "/api/login",
+            json={"username": "alice_test", "password": "alice-password-123"},
+            headers={"X-CSRF-Token": login_csrf},
+        )
+        self.assertEqual(login.status_code, 200, login.json)
+        persisted = returning_alice.get(f"/api/conversations/{conversation_id}/messages").json["messages"]
+        self.assertEqual(persisted[0]["text"], "A real message over the socket")
+
+    def test_auth_rejects_missing_csrf_and_malformed_payload(self):
+        client = app.test_client()
+        csrf = client.get("/api/me").json["csrf_token"]
+        missing_csrf = client.post(
+            "/api/register",
+            json={"username": "csrf_user", "display_name": "CSRF User", "password": "valid-password-123"},
+        )
+        malformed = client.post(
+            "/api/register",
+            json=["not", "an", "object"],
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(missing_csrf.status_code, 400)
+        self.assertEqual(malformed.status_code, 400)
+
+    def test_render_postgres_url_is_normalized(self):
+        self.assertEqual(
+            normalize_database_url("postgres://boogram:secret@db.example/boogram"),
+            "postgresql://boogram:secret@db.example/boogram",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

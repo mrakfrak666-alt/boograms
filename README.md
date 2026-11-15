@@ -1,0 +1,34 @@
+# Boogram
+
+Boogram is a responsive, multi-user private messenger. People can register with a username and password, find other members, start one-to-one conversations, and exchange messages in real time. Conversations and complete message history are stored in the configured database and follow the account across browsers and devices. Local development uses SQLite; the Render deployment uses PostgreSQL. Online presence updates while a connected Boogram session is open.
+
+Passwords are stored as Werkzeug password hashes, not plaintext. Authenticated API and socket actions use a per-session CSRF token, and conversation access is checked on the server. Messages are not end-to-end encrypted; use HTTPS in deployment. The included `bot.py` remains a separate legacy Telegram form bot and is not part of Boogram.
+
+## Run locally
+
+- Python 3.10+
+
+```sh
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+# Set SECRET_KEY to a unique random value in .env before deployment.
+python app.py
+```
+
+Open `http://localhost:8000` in a browser, create an account, and sign in from a second browser or device to test messaging. Set `COOKIE_SECURE=1` when using HTTPS. Keep `SECRET_KEY` stable across restarts and store `DATABASE_PATH` on a persistent disk.
+
+For deployment, follow [DEPLOYMENT.md](DEPLOYMENT.md). Local development continues to use SQLite; setting `DATABASE_URL` switches the app to PostgreSQL.
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The integration test creates two accounts and separate Socket.IO clients, verifies live delivery and private-chat authorization, and confirms history survives a fresh login.
+
+## Runtime
+
+Production uses Gunicorn's threaded worker with `simple-websocket`, PostgreSQL, HTTPS-only session cookies, and one app process for Socket.IO presence. Do not scale to multiple instances until shared Socket.IO coordination is configured.
