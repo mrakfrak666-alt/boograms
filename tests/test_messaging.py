@@ -2,7 +2,11 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
 
+import app as app_module
 from app import app, initialize_database, normalize_database_url, socketio
 
 
@@ -126,6 +130,38 @@ class MessengerIntegrationTests(unittest.TestCase):
             normalize_database_url("postgres://boogram:secret@db.example/boogram"),
             "postgresql://boogram:secret@db.example/boogram",
         )
+
+    def test_database_url_sslmode_is_normalized(self):
+        for sslmode in ("Require", "REQUIRE", "require"):
+            with self.subTest(sslmode=sslmode):
+                url = normalize_database_url(
+                    f"postgres://boogram:secret@db.example/boogram?sslmode={sslmode}&application_name=boogram"
+                )
+                parsed = urlsplit(url)
+                self.assertEqual(parsed.scheme, "postgresql")
+                self.assertEqual(parse_qs(parsed.query)["sslmode"], ["require"])
+
+    def test_initialize_database_passes_normalized_sslmode(self):
+        for sslmode in ("Require", "REQUIRE", "require"):
+            with self.subTest(sslmode=sslmode):
+                connect = MagicMock(return_value=MagicMock())
+                fake_psycopg = SimpleNamespace(connect=connect)
+                with patch.object(app_module, "psycopg", fake_psycopg):
+                    initialize_database("unused.sqlite3", "postgresql://db.example/boogram", sslmode)
+                self.assertEqual(connect.call_args.kwargs["sslmode"], "require")
+
+    def test_request_connection_passes_normalized_sslmode(self):
+        original_url = app.config["DATABASE_URL"]
+        original_mode = app.config["PGSSLMODE"]
+        for sslmode in ("Require", "REQUIRE", "require"):
+            with self.subTest(sslmode=sslmode):
+                connect = MagicMock(return_value=MagicMock())
+                fake_psycopg = SimpleNamespace(connect=connect)
+                app.config.update(DATABASE_URL="postgresql://db.example/boogram", PGSSLMODE=sslmode)
+                with patch.object(app_module, "psycopg", fake_psycopg), app.app_context():
+                    app_module.get_db()
+                self.assertEqual(connect.call_args.kwargs["sslmode"], "require")
+        app.config.update(DATABASE_URL=original_url, PGSSLMODE=original_mode)
 
 
 if __name__ == "__main__":

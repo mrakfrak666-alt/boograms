@@ -6,6 +6,7 @@ import sqlite3
 import threading
 from datetime import datetime, timezone
 from functools import wraps
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from dotenv import load_dotenv
 from flask import Flask, current_app, g, jsonify, render_template, request, session
@@ -112,10 +113,20 @@ class DatabaseConnection:
         self.connection.close()
 
 
+def normalize_sslmode(sslmode):
+    return str(sslmode or "require").strip().lower()
+
+
 def normalize_database_url(database_url):
-    if database_url and database_url.startswith("postgres://"):
-        return "postgresql://" + database_url.removeprefix("postgres://")
-    return database_url
+    if not database_url:
+        return database_url
+    parsed = urlsplit(database_url)
+    scheme = "postgresql" if parsed.scheme == "postgres" else parsed.scheme
+    query = [
+        (key, normalize_sslmode(value) if key.lower() == "sslmode" else value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+    ]
+    return urlunsplit((scheme, parsed.netloc, parsed.path, urlencode(query), parsed.fragment))
 
 
 def now_iso():
@@ -131,7 +142,7 @@ def get_db():
             connection = psycopg.connect(
                 database_url,
                 connect_timeout=15,
-                sslmode=current_app.config["PGSSLMODE"],
+                sslmode=normalize_sslmode(current_app.config["PGSSLMODE"]),
                 row_factory=dict_row,
             )
             g.db = DatabaseConnection(connection, postgres=True)
@@ -148,7 +159,11 @@ def initialize_database(path, database_url=None, sslmode="require"):
     if database_url:
         if psycopg is None:
             raise RuntimeError("DATABASE_URL requires psycopg. Install the project requirements.")
-        connection = psycopg.connect(database_url, connect_timeout=15, sslmode=sslmode)
+        connection = psycopg.connect(
+            database_url,
+            connect_timeout=15,
+            sslmode=normalize_sslmode(sslmode),
+        )
         try:
             for statement in POSTGRES_SCHEMA.split(";"):
                 if statement.strip():
@@ -282,7 +297,7 @@ def create_app(test_config=None):
         SECRET_KEY=secret_key or secrets.token_urlsafe(32),
         DATABASE_URL=database_url,
         DATABASE_PATH=database_path,
-        PGSSLMODE=os.environ.get("PGSSLMODE", "require"),
+        PGSSLMODE=normalize_sslmode(os.environ.get("PGSSLMODE", "require")),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0").lower() in ("1", "true", "yes") or production,
