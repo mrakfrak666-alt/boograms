@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
 
 import app as app_module
-from app import app, initialize_database, normalize_database_url, socketio
+from app import app, initialize_database, normalize_database_url, socketio, username_policy_issue
 from flask import session as flask_session
 
 
@@ -194,6 +194,70 @@ class MessengerIntegrationTests(unittest.TestCase):
             headers={"X-CSRF-Token": csrf},
         )
         self.assertEqual(duplicate.status_code, 409)
+
+    def test_username_moderation_blocks_reserved_abuse_and_evasion(self):
+        blocked = {
+            "admin": "reserved_username",
+            "admin_alex": "reserved_username",
+            "telegramofficial": "impersonating_username",
+            "official_telegram": "impersonating_username",
+            "bitch": "blocked_username",
+            "s_h_i_t": "blocked_username",
+            "f4ke": "blocked_username",
+            "m0shennik": "blocked_username",
+            "m_o_s_h_e_n_n_i_k": "blocked_username",
+            "k1ll": "blocked_username",
+            "p0rn123": "blocked_username",
+            "whitesupremacy": "blocked_username",
+            "scam123": "blocked_username",
+        }
+        for username, expected_issue in blocked.items():
+            with self.subTest(username=username):
+                self.assertEqual(username_policy_issue(username), expected_issue)
+
+    def test_moderation_avoids_partial_word_false_positives(self):
+        for username in ("scamper", "shitake", "skillful", "administer", "classical", "Alexandra"):
+            with self.subTest(username=username):
+                self.assertIsNone(username_policy_issue(username))
+
+    def test_username_preflight_localizes_and_hides_policy_terms(self):
+        for language, expected_phrase in (("en", "not allowed"), ("ru", "не разрешено")):
+            with self.subTest(language=language):
+                client = app.test_client()
+                csrf = client.get("/api/me").json["csrf_token"]
+                response = client.post(
+                    "/api/username/check",
+                    json={"username": "f4ke5"},
+                    headers={"X-CSRF-Token": csrf, "Accept-Language": language},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.json["valid"])
+                self.assertIn(expected_phrase, response.json["error"].lower())
+                self.assertNotIn("fake", response.get_data(as_text=True).lower())
+                self.assertNotIn("f4ke5", response.get_data(as_text=True).lower())
+
+    def test_registration_api_rechecks_moderation_and_brand_rules(self):
+        invalid_usernames = ("f4ke5", "google_official", "t3legram_support", "s_h_i_t")
+        for username in invalid_usernames:
+            with self.subTest(username=username):
+                client = app.test_client()
+                csrf = client.get("/api/me").json["csrf_token"]
+                response = client.post(
+                    "/api/register",
+                    json={"username": username, "display_name": "Moderation Test", "password": "valid-password-123"},
+                    headers={"X-CSRF-Token": csrf},
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(response.json["error_code"], {"blocked_username", "impersonating_username"})
+
+        allowed_client = app.test_client()
+        csrf = allowed_client.get("/api/me").json["csrf_token"]
+        allowed = allowed_client.post(
+            "/api/register",
+            json={"username": "googlefan", "display_name": "Brand Fan", "password": "valid-password-123"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(allowed.status_code, 201, allowed.json)
 
     def test_render_postgres_url_is_normalized(self):
         self.assertEqual(

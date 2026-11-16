@@ -1,9 +1,11 @@
 import hmac
+import json
 import os
 import re
 import secrets
 import sqlite3
 import threading
+import unicodedata
 from datetime import datetime, timezone
 from functools import wraps
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -25,6 +27,18 @@ socketio = SocketIO()
 _presence_lock = threading.Lock()
 _AVATAR_COLORS = ("#cf7d5f", "#508d81", "#7c8fbb", "#aa7fa0", "#d5a84e", "#718d9c")
 _USERNAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,24}$")
+_USERNAME_POLICY_PATH = os.path.join(os.path.dirname(__file__), "username_policy.json")
+_USERNAME_CHARACTER_MAP = str.maketrans({
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
+    "ж": "zh", "з": "z", "и": "i", "й": "i", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    "і": "i", "ї": "yi", "є": "ye", "ґ": "g",
+    "α": "a", "β": "b", "ε": "e", "ι": "i", "κ": "k", "ο": "o",
+    "ρ": "p", "τ": "t", "υ": "y", "χ": "x",
+})
+_LEETSPEAK_MAP = str.maketrans({"0": "o", "1": "i", "2": "z", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "9": "g"})
 
 
 SCHEMA = """
@@ -132,6 +146,116 @@ class DatabaseConnection:
 
 def normalize_sslmode(sslmode):
     return str(sslmode or "require").strip().lower()
+
+
+def load_username_policy():
+    with open(_USERNAME_POLICY_PATH, encoding="utf-8") as policy_file:
+        return json.load(policy_file)
+
+
+def normalize_moderation_text(value):
+    value = unicodedata.normalize("NFKD", str(value)).casefold().translate(_USERNAME_CHARACTER_MAP)
+    trailing_digits = len(value) - len(value.rstrip("0123456789"))
+    trailing_start = len(value) - trailing_digits
+    normalized = []
+    for index, character in enumerate(value):
+        if unicodedata.combining(character):
+            continue
+        if character == "_":
+            normalized.append("_")
+        elif character in "0123456789":
+            normalized.append(character if index >= trailing_start else character.translate(_LEETSPEAK_MAP))
+        elif character in "abcdefghijklmnopqrstuvwxyz":
+            normalized.append(character)
+        else:
+            normalized.append("_")
+    return re.sub(r"_+", "_", "".join(normalized)).strip("_")
+
+
+def moderation_segments(username):
+    return [segment for segment in normalize_moderation_text(username).split("_") if segment]
+
+
+def contains_policy_term(segments, term):
+    term_parts = [part for part in normalize_moderation_text(term).split("_") if part]
+    target = "".join(term_parts)
+    if not target:
+        return False
+    soft_boundaries = {"a", "i", "my", "the", "real", "best", "new"}
+    for start in range(len(segments)):
+        combined = ""
+        for end in range(start, len(segments)):
+            combined += segments[end]
+            if len(combined) > len(target) + 10:
+                break
+            if combined != target and not re.fullmatch(rf"{re.escape(target)}[0-9]{{1,6}}", combined):
+                continue
+            left = start == 0 or len(segments[start - 1]) >= 2 or segments[start - 1].isdigit() or segments[start - 1] in soft_boundaries
+            right = end == len(segments) - 1 or len(segments[end + 1]) >= 2 or segments[end + 1].isdigit() or segments[end + 1] in soft_boundaries
+            if left and right:
+                return True
+    return False
+
+
+def username_policy_issue(username):
+    policy = load_username_policy()
+    segments = moderation_segments(username)
+    brands = policy.get("protected_brands", [])
+    roles = policy.get("impersonation_terms", [])
+    has_brand = any(contains_policy_term(segments, brand) for brand in brands)
+    has_role = any(contains_policy_term(segments, role) for role in roles)
+    if has_brand and has_role:
+        return "impersonating_username"
+
+    for reserved in policy.get("reserved_usernames", []):
+        if contains_policy_term(segments, reserved):
+            return "reserved_username"
+
+    for terms in policy.get("blocked_terms", {}).values():
+        if any(contains_policy_term(segments, term) for term in terms):
+            return "blocked_username"
+
+    for role in policy.get("reserved_roles", []):
+        if contains_policy_term(segments, role):
+            return "reserved_username"
+
+    compact = "".join(segments)
+    for brand in brands:
+        brand_key = "".join(moderation_segments(brand))
+        for role in roles:
+            role_key = "".join(moderation_segments(role))
+            if re.fullmatch(rf"(?:{re.escape(brand_key + role_key)}|{re.escape(role_key + brand_key)})[0-9]{{0,6}}", compact):
+                return "impersonating_username"
+    return None
+
+
+def username_error(issue, language):
+    messages = {
+        "invalid_username": (
+            "Username must be 5–25 characters, start with an English letter, and contain only English letters, numbers, or underscores.",
+            "Имя пользователя должно содержать 5–25 символов, начинаться с английской буквы и содержать только английские буквы, цифры и подчёркивание.",
+        ),
+        "reserved_username": (
+            "This username is reserved for system or administrative accounts.",
+            "Это имя пользователя зарезервировано для системных или административных аккаунтов.",
+        ),
+        "blocked_username": (
+            "This username is not allowed under Boogram's community safety rules.",
+            "Это имя пользователя не разрешено правилами безопасности сообщества Boogram.",
+        ),
+        "impersonating_username": (
+            "This username may falsely imply an official account or brand affiliation.",
+            "Это имя пользователя может создавать ложное впечатление официального аккаунта или представительства бренда.",
+        ),
+    }
+    english, russian = messages[issue]
+    return russian if language == "ru" else english
+
+
+def username_issue(username):
+    if not isinstance(username, str) or not _USERNAME_PATTERN.fullmatch(username):
+        return "invalid_username"
+    return username_policy_issue(username)
 
 
 def normalize_database_url(database_url):
@@ -350,7 +474,8 @@ def create_app(test_config=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        language = request.accept_languages.best_match(["en", "ru"]) or "en"
+        return render_template("index.html", interface_language=language)
 
     @app.get("/healthz")
     def health_check():
@@ -362,6 +487,18 @@ def create_app(test_config=None):
         token = session.setdefault("csrf_token", secrets.token_urlsafe(32))
         return jsonify(user=user_payload(g.user) if g.user else None, csrf_token=token)
 
+    @app.post("/api/username/check")
+    def check_username():
+        if not csrf_matches():
+            return jsonify(error="Your session expired. Reload and try again.", error_ru="Сессия истекла. Обновите страницу и попробуйте снова."), 400
+        data = json_payload()
+        username = data.get("username")
+        issue = username_issue(username)
+        if issue:
+            language = request.accept_languages.best_match(["en", "ru"]) or "en"
+            return jsonify(valid=False, error_code=issue, error=username_error(issue, language), error_ru=username_error(issue, "ru"))
+        return jsonify(valid=True)
+
     @app.post("/api/register")
     def register():
         if not csrf_matches():
@@ -370,12 +507,10 @@ def create_app(test_config=None):
         username = data.get("username", "")
         display_name = " ".join(str(data.get("display_name", "")).split())
         password = data.get("password", "")
-        if not isinstance(username, str) or not _USERNAME_PATTERN.fullmatch(username):
-            return jsonify(
-                error_code="invalid_username",
-                error="Username must be 5–25 characters, start with an English letter, and contain only English letters, numbers, or underscores.",
-                error_ru="Имя пользователя должно содержать 5–25 символов, начинаться с английской буквы и содержать только английские буквы, цифры и подчёркивание.",
-            ), 400
+        language = request.accept_languages.best_match(["en", "ru"]) or "en"
+        issue = username_issue(username)
+        if issue:
+            return jsonify(error_code=issue, error=username_error(issue, language), error_ru=username_error(issue, "ru")), 400
         username = username.lower()
         if not 1 <= len(display_name) <= 48:
             return jsonify(error="Your display name must be 1 to 48 characters."), 400

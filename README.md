@@ -21,6 +21,10 @@ Open `http://localhost:8000` in a browser, create an account, and sign in from a
 
 For deployment, follow [DEPLOYMENT.md](DEPLOYMENT.md). Local development continues to use SQLite; setting `DATABASE_URL` switches the app to PostgreSQL.
 
+## Username moderation
+
+Registration applies Boogram's own username policy from `username_policy.json`, in addition to the required username format. Operators can extend the reserved names, protected-brand/official-role pairs, and categorized moderation terms in that file without changing the validator. The policy list stays server-side; API responses return only a generic reason. Matching normalizes common leetspeak, separators, and Russian transliteration and checks term boundaries to reduce accidental substring matches. Protected brand names are not blocked by themselves; the official-role combination is what triggers impersonation checks. This is Boogram's configurable policy, not Telegram's internal moderation system, and it is not an exhaustive substitute for human review.
+
 ## Tests
 
 ```sh

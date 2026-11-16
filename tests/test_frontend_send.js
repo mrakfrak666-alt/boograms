@@ -24,6 +24,7 @@ class FakeElement {
     this.scrollTop = 0;
     this.innerHTML = "";
     this.textContent = "";
+    this.fields = {};
   }
 
   addEventListener(name, callback) { this.listeners[name] = callback; }
@@ -38,8 +39,13 @@ class FakeElement {
   requestSubmit() { this.dispatch("submit"); }
   dispatch(name) {
     const callback = this.listeners[name];
-    if (callback) callback({ target: this, currentTarget: this, preventDefault() {} });
+    if (callback) return callback({ target: this, currentTarget: this, preventDefault() {} });
   }
+}
+
+class FakeFormData {
+  constructor(form) { this.form = form; }
+  entries() { return Object.entries(this.form.fields); }
 }
 
 class FakeSocket {
@@ -70,6 +76,7 @@ const getElement = (selector) => {
 };
 const socket = new FakeSocket();
 let keyNumber = 0;
+let registerRequests = 0;
 const chat = {
   id: 77,
   user: { id: 84, username: "bob_test", display_name: "Bob Test", initials: "BT" },
@@ -98,6 +105,7 @@ const context = {
   Object,
   Map,
   Promise,
+  FormData: FakeFormData,
   document: { querySelector: getElement, documentElement },
   window: {
     crypto: {
@@ -109,7 +117,7 @@ const context = {
     },
     io() { return socket; },
   },
-  async fetch(url) {
+  async fetch(url, options = {}) {
     if (url === "/api/me") {
       return makeResponse({
         user: { id: 42, username: "alice_test", display_name: "Alice Test", initials: "AT" },
@@ -118,6 +126,16 @@ const context = {
     }
     if (url === "/api/conversations") return makeResponse({ conversations: [chat] });
     if (url === "/api/conversations/77/messages") return makeResponse({ messages: [] });
+    if (url === "/api/username/check") {
+      const { username } = JSON.parse(options.body);
+      return makeResponse({
+        valid: false,
+        error_code: "blocked_username",
+        error: "This username is not allowed under Boogram's community safety rules.",
+        error_ru: "Это имя пользователя не разрешено правилами безопасности сообщества Boogram.",
+      });
+    }
+    if (url === "/api/register") registerRequests += 1;
     throw new Error(`Unexpected API request: ${url}`);
   },
 };
@@ -149,6 +167,11 @@ async function main() {
   usernameInput.value = "Алексей";
   usernameInput.dispatch("input");
   assert.match(usernameInput.customValidityMessage, /Имя пользователя/);
+  const registrationForm = getElement("#register-form");
+  registrationForm.fields = { username: "f4ke5", display_name: "Test User", password: "valid-password-123" };
+  await registrationForm.dispatch("submit");
+  assert.match(getElement("#auth-error").textContent, /не разрешено/);
+  assert.equal(registerRequests, 0, "moderation rejection must stop before registration POST");
   documentElement.lang = "en";
 
   socket.connected = true;

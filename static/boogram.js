@@ -314,6 +314,13 @@
     const fields = Object.fromEntries(new FormData(form).entries());
     $("#auth-error").textContent = "";
     try {
+      if (endpoint === "/api/register") {
+        const validation = await api("/api/username/check", { method: "POST", body: { username: fields.username } });
+        if (!validation.valid) {
+          const language = document.documentElement.lang.toLowerCase().split("-")[0];
+          throw new Error(language === "ru" ? validation.error_ru || validation.error : validation.error);
+        }
+      }
       const data = await api(endpoint, { method: "POST", body: fields });
       await enterApp(data);
       form.reset();
@@ -430,7 +437,7 @@
   });
 
   $("#login-form").addEventListener("submit", (event) => { event.preventDefault(); authenticate(event.currentTarget, "/api/login"); });
-  $("#register-form").addEventListener("submit", (event) => { event.preventDefault(); authenticate(event.currentTarget, "/api/register"); });
+  $("#register-form").addEventListener("submit", (event) => { event.preventDefault(); return authenticate(event.currentTarget, "/api/register"); });
 
   api("/api/me").then((data) => {
     csrfToken = data.csrf_token;
