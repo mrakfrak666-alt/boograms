@@ -16,6 +16,8 @@
   let toastTimer;
   let searchTimer;
   let socket;
+  let sendingMessage = false;
+  const pendingMessages = new Map();
 
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -99,6 +101,72 @@
     return chats.find((chat) => chat.id === activeId) || null;
   }
 
+  function createIdempotencyKey() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = [...bytes].map((value) => value.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  function updateComposerState() {
+    const sendButton = $(".send-button");
+    const hasConversation = Boolean(activeChat());
+    messageInput.disabled = !hasConversation || sendingMessage;
+    sendButton.disabled = !hasConversation || !socket?.connected || sendingMessage;
+    sendButton.setAttribute("aria-busy", String(sendingMessage));
+    sendButton.textContent = sendingMessage ? "…" : "➤";
+    sendButton.title = sendingMessage ? "Sending message" : "Send message";
+  }
+
+  function appendMessage(message) {
+    if (!activeChat() || Number(message.conversation_id) !== Number(activeId)) return;
+    if (activeMessages.some((item) => String(item.id) === String(message.id))) return;
+    activeMessages.push({
+      ...message,
+      from: Number(message.sender_id) === Number(currentUser.id) ? "me" : "them",
+    });
+    renderMessages();
+  }
+
+  function sendCurrentMessage() {
+    if (sendingMessage) return;
+    const text = messageInput.value.trim();
+    if (!text || !activeChat()) return;
+    if (!socket?.connected) { notify("Reconnecting before sending. Please try again."); return; }
+
+    const pendingKey = `${activeId}\u0000${text}`;
+    if (!pendingMessages.has(pendingKey)) {
+      pendingMessages.set(pendingKey, { idempotencyKey: createIdempotencyKey() });
+    }
+    const request = {
+      conversation_id: activeId,
+      text,
+      csrf_token: csrfToken,
+      idempotency_key: pendingMessages.get(pendingKey).idempotencyKey,
+    };
+    sendingMessage = true;
+    updateComposerState();
+
+    socket.timeout(10000).emit("send_message", request, (error, result) => {
+      sendingMessage = false;
+      updateComposerState();
+      if (error || !result?.ok) {
+        notify(result?.error || "Message could not be confirmed. Retry safely using the same message.");
+        return;
+      }
+      if (result.message) appendMessage(result.message);
+      pendingMessages.delete(pendingKey);
+      if (messageInput.value.trim() === text) {
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+      }
+      messageInput.focus();
+    });
+  }
+
   function renderChats() {
     const filtered = chats.filter((chat) => activeFilter !== "unread" || chat.unread > 0)
       .filter((chat) => activeFilter !== "online" || chat.online)
@@ -128,7 +196,7 @@
       ? chat.online ? '<span class="presence"></span><span>Online now</span>' : '<span>Offline</span>'
       : "<span>Start a private conversation</span>";
     messageInput.disabled = !chat;
-    $(".send-button").disabled = !chat || !socket?.connected;
+    updateComposerState();
     if (!chat) {
       messageScroll.innerHTML = '<div class="empty-list">Choose a conversation or start a new one to say hello.</div>';
       renderDetails();
@@ -188,11 +256,11 @@
   function connectSocket() {
     socket = window.io({ transports: ["websocket", "polling"] });
     socket.on("connect", () => {
-      $(".send-button").disabled = !activeChat();
+      updateComposerState();
       if (activeId) socket.emit("join_conversation", { conversation_id: activeId });
       refreshConversations().catch((error) => notify(error.message));
     });
-    socket.on("disconnect", () => { $(".send-button").disabled = true; });
+    socket.on("disconnect", updateComposerState);
     socket.on("connect_error", () => notify("Connection lost. Boogram is trying to reconnect."));
     socket.on("presence", ({ user_id: userId, online }) => {
       chats = chats.map((chat) => chat.user.id === userId ? { ...chat, online } : chat);
@@ -202,8 +270,7 @@
     socket.on("new_message", (message) => {
       const conversationId = Number(message.conversation_id);
       if (activeId === conversationId) {
-        if (!activeMessages.some((item) => item.id === message.id)) activeMessages.push(message);
-        renderMessages();
+        appendMessage(message);
         if (message.sender_id !== currentUser.id) loadMessages(conversationId).catch((error) => notify(error.message));
       }
       refreshConversations().catch((error) => notify(error.message));
@@ -282,15 +349,7 @@
 
   $("#composer-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const text = messageInput.value.trim();
-    if (!text || !activeChat()) return;
-    if (!socket?.connected) { notify("Reconnecting before sending. Please try again."); return; }
-    socket.emit("send_message", { conversation_id: activeId, text, csrf_token: csrfToken }, (result) => {
-      if (!result?.ok) { notify(result?.error || "Message could not be sent."); return; }
-      messageInput.value = "";
-      messageInput.style.height = "auto";
-      messageInput.focus();
-    });
+    sendCurrentMessage();
   });
 
   messageInput.addEventListener("input", () => {
@@ -336,6 +395,8 @@
 
   $("#profile-menu").addEventListener("click", async () => {
     socket?.disconnect();
+    sendingMessage = false;
+    pendingMessages.clear();
     try { await api("/api/logout", { method: "POST" }); } catch (error) { notify(error.message); }
     socket = null;
     currentUser = null;

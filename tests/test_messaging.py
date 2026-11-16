@@ -2,6 +2,8 @@ import os
 import sqlite3
 import tempfile
 import unittest
+import uuid
+from contextlib import closing
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
@@ -41,7 +43,7 @@ class MessengerIntegrationTests(unittest.TestCase):
         alice, alice_csrf, alice_user = self.register("alice_test", "Alice Test", "alice-password-123")
         bob, bob_csrf, bob_user = self.register("bob_test", "Bob Test", "bob-password-123")
 
-        with sqlite3.connect(self.database_path) as db:
+        with closing(sqlite3.connect(self.database_path)) as db:
             password_hash = db.execute("SELECT password_hash FROM users WHERE username = 'alice_test'").fetchone()[0]
         self.assertNotEqual(password_hash, "alice-password-123")
 
@@ -66,7 +68,12 @@ class MessengerIntegrationTests(unittest.TestCase):
 
         sent = alice_socket.emit(
             "send_message",
-            {"conversation_id": conversation_id, "text": "A real message over the socket", "csrf_token": alice_csrf},
+            {
+                "conversation_id": conversation_id,
+                "text": "A real message over the socket",
+                "csrf_token": alice_csrf,
+                "idempotency_key": str(uuid.uuid4()),
+            },
             callback=True,
         )
         self.assertTrue(sent["ok"], sent)
@@ -90,7 +97,12 @@ class MessengerIntegrationTests(unittest.TestCase):
         self.assertFalse(joined["ok"])
         rejected = outsider_socket.emit(
             "send_message",
-            {"conversation_id": conversation_id, "text": "This must not arrive", "csrf_token": outsider_csrf},
+            {
+                "conversation_id": conversation_id,
+                "text": "This must not arrive",
+                "csrf_token": outsider_csrf,
+                "idempotency_key": str(uuid.uuid4()),
+            },
             callback=True,
         )
         self.assertFalse(rejected["ok"])
@@ -166,10 +178,12 @@ class MessengerIntegrationTests(unittest.TestCase):
 
     def test_postgres_socket_send_returns_id_and_notifies_recipient(self):
         class PostgresCursor:
-            lastrowid = None
+            def __init__(self, row):
+                self.row = row
+                self.lastrowid = None
 
             def fetchone(self):
-                return {"id": 7341}
+                return self.row
 
         class PostgresConnection:
             is_postgres = True
@@ -177,17 +191,23 @@ class MessengerIntegrationTests(unittest.TestCase):
             def __init__(self):
                 self.message_sql = ""
                 self.read_params = None
+                self.updated_mapping = None
                 self.commits = 0
 
             def execute(self, query, parameters=()):
+                if "INSERT INTO message_idempotency" in query:
+                    return PostgresCursor({"idempotency_key": parameters[0]})
                 if "INSERT INTO messages" in query:
                     self.message_sql = query
-                    return PostgresCursor()
+                    return PostgresCursor({"id": 7341})
+                if "UPDATE message_idempotency" in query:
+                    self.updated_mapping = parameters
+                    return PostgresCursor(None)
                 if "INSERT INTO message_reads" in query:
                     self.read_params = parameters
                     if parameters[0] is None:
                         raise ValueError("message_reads.message_id cannot be NULL")
-                    return PostgresCursor()
+                    return PostgresCursor(None)
                 raise AssertionError(f"Unexpected PostgreSQL statement: {query}")
 
             def commit(self):
@@ -220,12 +240,18 @@ class MessengerIntegrationTests(unittest.TestCase):
 
             result = alice_socket.emit(
                 "send_message",
-                {"conversation_id": 88, "text": "Hello from PostgreSQL", "csrf_token": "alice-csrf"},
+                {
+                    "conversation_id": 88,
+                    "text": "Hello from PostgreSQL",
+                    "csrf_token": "alice-csrf",
+                    "idempotency_key": str(uuid.uuid4()),
+                },
                 callback=True,
             )
 
         self.assertTrue(result["ok"], result)
         self.assertIn("RETURNING id", db.message_sql)
+        self.assertEqual(db.updated_mapping[0], 7341)
         self.assertEqual(db.read_params[0], 7341)
         self.assertEqual(db.commits, 1)
         delivered = [event["args"][0] for event in bob_socket.get_received() if event["name"] == "new_message"]
@@ -233,6 +259,79 @@ class MessengerIntegrationTests(unittest.TestCase):
         self.assertEqual(delivered[0]["id"], 7341)
         self.assertEqual(delivered[0]["text"], "Hello from PostgreSQL")
         self.assertEqual(delivered[0]["from"], "them")
+
+    def test_rapid_retries_with_same_key_create_one_message_and_one_event(self):
+        alice, alice_csrf, _ = self.register("alice_retry", "Alice Retry", "alice-password-123")
+        bob, _, _ = self.register("bob_retry", "Bob Retry", "bob-password-123")
+        conversation_response = alice.post(
+            "/api/conversations",
+            json={"username": "bob_retry"},
+            headers={"X-CSRF-Token": alice_csrf},
+        )
+        conversation_id = conversation_response.json["conversation"]["id"]
+        alice_socket = socketio.test_client(app, flask_test_client=alice)
+        bob_socket = socketio.test_client(app, flask_test_client=bob)
+        self.addCleanup(lambda: alice_socket.disconnect() if alice_socket.is_connected() else None)
+        self.addCleanup(lambda: bob_socket.disconnect() if bob_socket.is_connected() else None)
+        request = {
+            "conversation_id": conversation_id,
+            "text": "One deliberate send",
+            "csrf_token": alice_csrf,
+            "idempotency_key": str(uuid.uuid4()),
+        }
+
+        results = [alice_socket.emit("send_message", request, callback=True) for _ in range(8)]
+
+        self.assertTrue(all(result["ok"] for result in results))
+        self.assertEqual(len({result["message_id"] for result in results}), 1)
+        self.assertEqual(sum(not result["duplicate"] for result in results), 1)
+        conflict = alice_socket.emit(
+            "send_message",
+            {**request, "text": "Different body with reused key"},
+            callback=True,
+        )
+        self.assertFalse(conflict["ok"])
+        received = [event for event in bob_socket.get_received() if event["name"] == "new_message"]
+        self.assertEqual(len(received), 1)
+        with closing(sqlite3.connect(self.database_path)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM messages").fetchone()[0], 1)
+        reloaded_history = bob.get(f"/api/conversations/{conversation_id}/messages").json["messages"]
+        self.assertEqual(len(reloaded_history), 1)
+        self.assertEqual(reloaded_history[0]["text"], "One deliberate send")
+
+    def test_same_text_with_different_keys_creates_distinct_messages(self):
+        alice, alice_csrf, _ = self.register("alice_same", "Alice Same", "alice-password-123")
+        bob, _, _ = self.register("bob_same", "Bob Same", "bob-password-123")
+        conversation_response = alice.post(
+            "/api/conversations",
+            json={"username": "bob_same"},
+            headers={"X-CSRF-Token": alice_csrf},
+        )
+        conversation_id = conversation_response.json["conversation"]["id"]
+        alice_socket = socketio.test_client(app, flask_test_client=alice)
+        bob_socket = socketio.test_client(app, flask_test_client=bob)
+        self.addCleanup(lambda: alice_socket.disconnect() if alice_socket.is_connected() else None)
+        self.addCleanup(lambda: bob_socket.disconnect() if bob_socket.is_connected() else None)
+        results = [
+            alice_socket.emit(
+                "send_message",
+                {
+                    "conversation_id": conversation_id,
+                    "text": "Same words, intentional second message",
+                    "csrf_token": alice_csrf,
+                    "idempotency_key": str(uuid.uuid4()),
+                },
+                callback=True,
+            )
+            for _ in range(2)
+        ]
+
+        self.assertTrue(all(result["ok"] and not result["duplicate"] for result in results))
+        self.assertEqual(len({result["message_id"] for result in results}), 2)
+        received = [event for event in bob_socket.get_received() if event["name"] == "new_message"]
+        self.assertEqual(len(received), 2)
+        with closing(sqlite3.connect(self.database_path)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM messages").fetchone()[0], 2)
 
 
 if __name__ == "__main__":

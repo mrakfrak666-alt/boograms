@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_conversation_id_id ON messages(conversation_id, id);
+CREATE TABLE IF NOT EXISTS message_idempotency (
+    idempotency_key TEXT PRIMARY KEY,
+    conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    message_id INTEGER UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS message_reads (
     message_id INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -82,6 +90,14 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_conversation_id_id ON messages(conversation_id, id);
+CREATE TABLE IF NOT EXISTS message_idempotency (
+    idempotency_key TEXT PRIMARY KEY,
+    conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    sender_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    message_id BIGINT UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS message_reads (
     message_id BIGINT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -550,12 +566,15 @@ def socket_send_message(data):
     payload = data if isinstance(data, dict) else {}
     conversation_id = payload.get("conversation_id")
     text = payload.get("text")
+    idempotency_key = payload.get("idempotency_key")
     if user_id is None:
         return {"ok": False, "error": "Please sign in again."}
     if not csrf_matches(payload.get("csrf_token")):
         return {"ok": False, "error": "Your session expired. Reload and try again."}
     if not isinstance(conversation_id, int) or not isinstance(text, str):
         return {"ok": False, "error": "Invalid message."}
+    if not isinstance(idempotency_key, str) or not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", idempotency_key):
+        return {"ok": False, "error": "Invalid idempotency key."}
     text = text.strip()
     if not text or len(text) > 2000:
         return {"ok": False, "error": "Messages must be 1 to 2,000 characters."}
@@ -565,12 +584,59 @@ def socket_send_message(data):
 
     db = get_db()
     created_at = now_iso()
+    reservation = db.execute(
+        """INSERT INTO message_idempotency
+           (idempotency_key, conversation_id, sender_id, body, message_id, created_at)
+           VALUES (?, ?, ?, ?, NULL, ?)
+           ON CONFLICT(idempotency_key) DO NOTHING
+           RETURNING idempotency_key""",
+        (idempotency_key, conversation_id, user_id, text, created_at),
+    ).fetchone()
+
+    if reservation is None:
+        existing = db.execute(
+            """SELECT conversation_id, sender_id, body, message_id
+               FROM message_idempotency WHERE idempotency_key = ?""",
+            (idempotency_key,),
+        ).fetchone()
+        if (
+            existing is None
+            or existing["conversation_id"] != conversation_id
+            or existing["sender_id"] != user_id
+            or existing["body"] != text
+            or existing["message_id"] is None
+        ):
+            return {"ok": False, "error": "Idempotency key was already used for a different request."}
+        original = db.execute(
+            "SELECT id, conversation_id, sender_id, body, created_at FROM messages WHERE id = ?",
+            (existing["message_id"],),
+        ).fetchone()
+        if original is None:
+            return {"ok": False, "error": "Original message for this idempotency key was not found."}
+        return {
+            "ok": True,
+            "duplicate": True,
+            "message_id": original["id"],
+            "message": {
+                "id": original["id"],
+                "conversation_id": original["conversation_id"],
+                "sender_id": original["sender_id"],
+                "from": "me",
+                "text": original["body"],
+                "time": original["created_at"],
+            },
+        }
+
     cursor = db.execute(
         "INSERT INTO messages (conversation_id, sender_id, body, created_at) VALUES (?, ?, ?, ?)"
         + (" RETURNING id" if db.is_postgres else ""),
         (conversation_id, user_id, text, created_at),
     )
     message_id = cursor.fetchone()["id"] if db.is_postgres else cursor.lastrowid
+    db.execute(
+        "UPDATE message_idempotency SET message_id = ? WHERE idempotency_key = ?",
+        (message_id, idempotency_key),
+    )
     db.execute(
         "INSERT INTO message_reads (message_id, user_id, read_at) VALUES (?, ?, ?)",
         (message_id, user_id, created_at),
@@ -589,7 +655,7 @@ def socket_send_message(data):
         recipient_message = dict(message, **{"from": "me" if participant_id == user_id else "them"})
         socketio.emit("new_message", recipient_message, to=f"user:{participant_id}")
         socketio.emit("conversation_updated", {"conversation_id": conversation_id}, to=f"user:{participant_id}")
-    return {"ok": True, "message_id": message_id}
+    return {"ok": True, "duplicate": False, "message_id": message_id, "message": message}
 
 
 if __name__ == "__main__":
