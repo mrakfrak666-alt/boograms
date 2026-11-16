@@ -566,10 +566,11 @@ def socket_send_message(data):
     db = get_db()
     created_at = now_iso()
     cursor = db.execute(
-        "INSERT INTO messages (conversation_id, sender_id, body, created_at) VALUES (?, ?, ?, ?)",
+        "INSERT INTO messages (conversation_id, sender_id, body, created_at) VALUES (?, ?, ?, ?)"
+        + (" RETURNING id" if db.is_postgres else ""),
         (conversation_id, user_id, text, created_at),
     )
-    message_id = cursor.lastrowid
+    message_id = cursor.fetchone()["id"] if db.is_postgres else cursor.lastrowid
     db.execute(
         "INSERT INTO message_reads (message_id, user_id, read_at) VALUES (?, ?, ?)",
         (message_id, user_id, created_at),

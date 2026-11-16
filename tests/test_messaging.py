@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import app as app_module
 from app import app, initialize_database, normalize_database_url, socketio
+from flask import session as flask_session
 
 
 class MessengerIntegrationTests(unittest.TestCase):
@@ -162,6 +163,76 @@ class MessengerIntegrationTests(unittest.TestCase):
                     app_module.get_db()
                 self.assertEqual(connect.call_args.kwargs["sslmode"], "require")
         app.config.update(DATABASE_URL=original_url, PGSSLMODE=original_mode)
+
+    def test_postgres_socket_send_returns_id_and_notifies_recipient(self):
+        class PostgresCursor:
+            lastrowid = None
+
+            def fetchone(self):
+                return {"id": 7341}
+
+        class PostgresConnection:
+            is_postgres = True
+
+            def __init__(self):
+                self.message_sql = ""
+                self.read_params = None
+                self.commits = 0
+
+            def execute(self, query, parameters=()):
+                if "INSERT INTO messages" in query:
+                    self.message_sql = query
+                    return PostgresCursor()
+                if "INSERT INTO message_reads" in query:
+                    self.read_params = parameters
+                    if parameters[0] is None:
+                        raise ValueError("message_reads.message_id cannot be NULL")
+                    return PostgresCursor()
+                raise AssertionError(f"Unexpected PostgreSQL statement: {query}")
+
+            def commit(self):
+                self.commits += 1
+
+        db = PostgresConnection()
+        alice_client = app.test_client()
+        bob_client = app.test_client()
+        with alice_client.session_transaction() as session_data:
+            session_data.update(user_id=101, csrf_token="alice-csrf")
+        with bob_client.session_transaction() as session_data:
+            session_data.update(user_id=202, csrf_token="bob-csrf")
+
+        def socket_user_id():
+            return flask_session.get("user_id")
+
+        with (
+            patch.object(app_module, "current_socket_user_id", side_effect=socket_user_id),
+            patch.object(app_module, "get_db", return_value=db),
+            patch.object(
+                app_module,
+                "conversation_for_user",
+                return_value={"id": 88, "participant_low": 101, "participant_high": 202},
+            ),
+        ):
+            alice_socket = socketio.test_client(app, flask_test_client=alice_client)
+            bob_socket = socketio.test_client(app, flask_test_client=bob_client)
+            self.addCleanup(lambda: alice_socket.disconnect() if alice_socket.is_connected() else None)
+            self.addCleanup(lambda: bob_socket.disconnect() if bob_socket.is_connected() else None)
+
+            result = alice_socket.emit(
+                "send_message",
+                {"conversation_id": 88, "text": "Hello from PostgreSQL", "csrf_token": "alice-csrf"},
+                callback=True,
+            )
+
+        self.assertTrue(result["ok"], result)
+        self.assertIn("RETURNING id", db.message_sql)
+        self.assertEqual(db.read_params[0], 7341)
+        self.assertEqual(db.commits, 1)
+        delivered = [event["args"][0] for event in bob_socket.get_received() if event["name"] == "new_message"]
+        self.assertEqual(len(delivered), 1)
+        self.assertEqual(delivered[0]["id"], 7341)
+        self.assertEqual(delivered[0]["text"], "Hello from PostgreSQL")
+        self.assertEqual(delivered[0]["from"], "them")
 
 
 if __name__ == "__main__":
