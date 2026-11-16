@@ -24,6 +24,7 @@ load_dotenv()
 socketio = SocketIO()
 _presence_lock = threading.Lock()
 _AVATAR_COLORS = ("#cf7d5f", "#508d81", "#7c8fbb", "#aa7fa0", "#d5a84e", "#718d9c")
+_USERNAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,24}$")
 
 
 SCHEMA = """
@@ -366,11 +367,16 @@ def create_app(test_config=None):
         if not csrf_matches():
             return jsonify(error="Your session expired. Reload and try again."), 400
         data = json_payload()
-        username = str(data.get("username", "")).strip().lower()
+        username = data.get("username", "")
         display_name = " ".join(str(data.get("display_name", "")).split())
         password = data.get("password", "")
-        if not re.fullmatch(r"[a-z0-9_]{3,24}", username):
-            return jsonify(error="Use 3 to 24 letters, numbers, or underscores for your username."), 400
+        if not isinstance(username, str) or not _USERNAME_PATTERN.fullmatch(username):
+            return jsonify(
+                error_code="invalid_username",
+                error="Username must be 5–25 characters, start with an English letter, and contain only English letters, numbers, or underscores.",
+                error_ru="Имя пользователя должно содержать 5–25 символов, начинаться с английской буквы и содержать только английские буквы, цифры и подчёркивание.",
+            ), 400
+        username = username.lower()
         if not 1 <= len(display_name) <= 48:
             return jsonify(error="Your display name must be 1 to 48 characters."), 400
         if not isinstance(password, str) or len(password) < 10 or len(password) > 256:

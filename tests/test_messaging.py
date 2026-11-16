@@ -138,6 +138,63 @@ class MessengerIntegrationTests(unittest.TestCase):
         self.assertEqual(missing_csrf.status_code, 400)
         self.assertEqual(malformed.status_code, 400)
 
+    def test_registration_username_rules(self):
+        valid_usernames = ("Alex_123", "abcde", "A1234")
+        invalid_usernames = (
+            "12345",
+            "ab",
+            "abcdefghijklmnopqrstuvwxyz",
+            "Alex-123",
+            "Алексей",
+            " abcde",
+            "abcde ",
+            "Kbcde",
+        )
+
+        for index, username in enumerate(valid_usernames):
+            with self.subTest(username=username):
+                client = app.test_client()
+                csrf = client.get("/api/me").json["csrf_token"]
+                response = client.post(
+                    "/api/register",
+                    json={"username": username, "display_name": f"Valid User {index}", "password": "valid-password-123"},
+                    headers={"X-CSRF-Token": csrf},
+                )
+                self.assertEqual(response.status_code, 201, response.json)
+
+        for username in invalid_usernames:
+            with self.subTest(username=username):
+                client = app.test_client()
+                csrf = client.get("/api/me").json["csrf_token"]
+                response = client.post(
+                    "/api/register",
+                    json={"username": username, "display_name": "Invalid User", "password": "valid-password-123"},
+                    headers={"X-CSRF-Token": csrf},
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json["error_code"], "invalid_username")
+                self.assertIn("English letter", response.json["error"])
+                self.assertIn("английской буквы", response.json["error_ru"])
+
+    def test_username_uniqueness_is_case_insensitive(self):
+        first_client = app.test_client()
+        csrf = first_client.get("/api/me").json["csrf_token"]
+        first = first_client.post(
+            "/api/register",
+            json={"username": "Alex_123", "display_name": "First User", "password": "valid-password-123"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(first.status_code, 201, first.json)
+
+        second_client = app.test_client()
+        csrf = second_client.get("/api/me").json["csrf_token"]
+        duplicate = second_client.post(
+            "/api/register",
+            json={"username": "aLEX_123", "display_name": "Second User", "password": "valid-password-456"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(duplicate.status_code, 409)
+
     def test_render_postgres_url_is_normalized(self):
         self.assertEqual(
             normalize_database_url("postgres://boogram:secret@db.example/boogram"),

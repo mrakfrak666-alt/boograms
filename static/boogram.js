@@ -5,6 +5,7 @@
   const chatList = $("#chat-list");
   const messageScroll = $("#message-scroll");
   const messageInput = $("#message-input");
+  const registrationUsername = $("#register-form [name=username]");
   const dialog = $("#new-chat-dialog");
   let csrfToken = "";
   let currentUser = null;
@@ -46,9 +47,28 @@
     if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
     const response = await fetch(url, { ...options, method, headers, credentials: "same-origin" });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    if (!response.ok) {
+      const language = document.documentElement.lang.toLowerCase().split("-")[0];
+      throw new Error(language === "ru" ? data.error_ru || data.error : data.error || "Something went wrong. Please try again.");
+    }
     return data;
   }
+
+  function registrationUsernameError() {
+    return document.documentElement.lang.toLowerCase().startsWith("ru")
+      ? "Имя пользователя: 5–25 символов, первая — английская буква; далее только английские буквы, цифры и _ ."
+      : "Username must be 5–25 characters, start with an English letter, and use only English letters, numbers, and _.";
+  }
+
+  function validateRegistrationUsername() {
+    const valid = /^[A-Za-z][A-Za-z0-9_]{4,24}$/.test(registrationUsername.value);
+    registrationUsername.setCustomValidity(registrationUsername.value && !valid ? registrationUsernameError() : "");
+  }
+
+  registrationUsername.addEventListener("input", validateRegistrationUsername);
+  registrationUsername.addEventListener("invalid", () => {
+    if (!registrationUsername.validity.valid) registrationUsername.setCustomValidity(registrationUsernameError());
+  });
 
   function notify(message) {
     const toast = $("#toast");

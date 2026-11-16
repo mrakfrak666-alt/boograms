@@ -18,6 +18,8 @@ class FakeElement {
     this.disabled = false;
     this.hidden = false;
     this.files = [];
+    this.validity = { valid: true };
+    this.customValidityMessage = "";
     this.scrollHeight = 38;
     this.scrollTop = 0;
     this.innerHTML = "";
@@ -31,6 +33,7 @@ class FakeElement {
   close() {}
   reset() {}
   click() {}
+  setCustomValidity(message) { this.customValidityMessage = message; }
   closest() { return null; }
   requestSubmit() { this.dispatch("submit"); }
   dispatch(name) {
@@ -60,6 +63,7 @@ function makeResponse(data) {
 }
 
 const elements = new Map();
+const documentElement = { lang: "en" };
 const getElement = (selector) => {
   if (!elements.has(selector)) elements.set(selector, new FakeElement(selector));
   return elements.get(selector);
@@ -94,7 +98,7 @@ const context = {
   Object,
   Map,
   Promise,
-  document: { querySelector: getElement },
+  document: { querySelector: getElement, documentElement },
   window: {
     crypto: {
       randomUUID() {
@@ -125,8 +129,27 @@ async function flush() {
 
 async function main() {
   const source = fs.readFileSync("static/boogram.js", "utf8");
+  const template = fs.readFileSync("templates/index.html", "utf8");
+  assert.match(template, /name="username" minlength="5" maxlength="25" pattern="\^\[A-Za-z\]\[A-Za-z0-9_\]\{4,24\}\$"/);
   vm.runInNewContext(source, context, { filename: "static/boogram.js" });
   await flush();
+
+  const usernameInput = getElement("#register-form [name=username]");
+  for (const username of ["Alex_123", "abcde", "A1234"]) {
+    usernameInput.value = username;
+    usernameInput.dispatch("input");
+    assert.equal(usernameInput.customValidityMessage, "", `${username} should pass frontend validation`);
+  }
+  for (const username of ["12345", "ab", "abcdefghijklmnopqrstuvwxyz", "Alex-123", "Алексей"]) {
+    usernameInput.value = username;
+    usernameInput.dispatch("input");
+    assert.match(usernameInput.customValidityMessage, /Username must be 5–25 characters/);
+  }
+  documentElement.lang = "ru";
+  usernameInput.value = "Алексей";
+  usernameInput.dispatch("input");
+  assert.match(usernameInput.customValidityMessage, /Имя пользователя/);
+  documentElement.lang = "en";
 
   socket.connected = true;
   socket.dispatch("connect");
