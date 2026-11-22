@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFT Upgrade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+  /* Layout: compact poster header, then a two-panel lab (item stage + upgrade controls) that stacks on phones. */
+  :root {
+    --bg: #F2F5F6;
+    --surface: #FFFFFF;
+    --ink: #0D1B20;
+    --muted: #52666D;
+    --line: #D6E0E3;
+    --accent: #007A66;
+    --on-accent: #FFFFFF;
+    --t0: #6B7F9A;
+    --t1: #2F7BFF;
+    --t2: #B02FD0;
+    --t3: #D98200;
+    --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+    --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0A1A1D; --surface: #102529; --ink: #E8F3F2; --muted: #93AAB0; --line: #1F3A3F;
+      --accent: #3DDBB8; --on-accent: #05221C;
+      --t0: #8FA3BF; --t1: #5C9BFF; --t2: #DB6BF2; --t3: #FFB020;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0A1A1D; --surface: #102529; --ink: #E8F3F2; --muted: #93AAB0; --line: #1F3A3F;
+    --accent: #3DDBB8; --on-accent: #05221C;
+    --t0: #8FA3BF; --t1: #5C9BFF; --t2: #DB6BF2; --t3: #FFB020;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 40px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; }
+  .logo { font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: .04em; }
+  .logo span { color: var(--accent); }
+  .badge { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+
+  .hero { padding-block: 28px 28px; }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 7vw, 3.75rem); line-height: 1.05; margin: 0 0 16px; max-width: 14ch; text-wrap: balance; }
+  .lead { margin: 0; color: var(--muted); font-size: 1.0625rem; max-width: 52ch; }
+
+  .lab { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .lab { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; }
+  h2 { font-family: var(--font-display); font-weight: 500; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .art { width: 100%; max-width: 300px; aspect-ratio: 1; }
+  .art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .art.spin svg { animation: spin .9s ease-in-out; }
+  @keyframes spin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.88); } 100% { transform: rotate(360deg) scale(1); } }
+  .item-name { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; margin: 0; text-align: center; }
+  .tier-chip { display: inline-block; font-size: .8125rem; font-weight: 600; padding: 4px 14px; border-radius: 999px; color: #fff; background: var(--c); }
+
+  .ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
+  .step { text-align: center; font-size: .75rem; color: var(--muted); padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); }
+  .step i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin: 0 auto 6px; }
+  .step.now { color: var(--ink); border-color: var(--c); font-weight: 600; box-shadow: 0 0 0 1px var(--c); }
+
+  .odds { margin: 0 0 4px; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.5rem, 9vw, 3.5rem); line-height: 1; }
+  .odds small { font-family: var(--font-body); font-weight: 500; font-size: .9375rem; color: var(--muted); margin-left: 6px; }
+  .facts { display: grid; gap: 8px; margin: 18px 0; padding: 0; }
+  .facts div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 600; text-align: right; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { font: 600 1rem var(--font-body); min-height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); flex: 1 1 180px; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-weight: 500; }
+  .log { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: .875rem; color: var(--muted); }
+  .log li { display: flex; gap: 8px; }
+  .log b { color: var(--ink); font-weight: 600; }
+  .log .ok { color: var(--accent); font-weight: 600; }
+  .log .no { color: var(--muted); }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: .875rem; max-width: 62ch; }
+
+  @media (prefers-reduced-motion: reduce) { .art.spin svg { animation: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">NFT<span>·</span>UPGRADE</div>
+    <div class="badge">Демо</div>
+  </header>
+
+  <section class="hero">
+    <h1>Подними редкость своего NFT</h1>
+    <p class="lead">Выбери предмет, рискни ступенью и смотри, как он меняется: от обычного до легендарного. Всё идёт на виртуальные очки, это демо-версия.</p>
+  </section>
+
+  <section class="lab" aria-label="Лаборатория улучшения">
+    <div class="card stage">
+      <h2 style="align-self:flex-start">Предмет</h2>
+      <div class="art" id="art" role="img" aria-label="Изображение предмета"></div>
+      <p class="item-name" id="itemName"></p>
+      <span class="tier-chip" id="tierChip"></span>
+      <ol class="ladder" id="ladder"></ol>
+    </div>
+
+    <div class="card">
+      <h2>Улучшение</h2>
+      <p class="odds"><span id="odds">0%</span><small>шанс успеха</small></p>
+      <dl class="facts">
+        <div><dt>Удача</dt><dd id="factUp"></dd></div>
+        <div><dt>Неудача</dt><dd id="factDown"></dd></div>
+        <div><dt>Цена попытки</dt><dd id="factCost"></dd></div>
+        <div><dt>Твои очки</dt><dd id="points"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn primary" id="go" type="button">Улучшить</button>
+        <button class="btn ghost" id="newItem" type="button">Новый предмет</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <h2 style="margin-top:18px">Последние попытки</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <footer>Демо-версия: предметы выдуманные, очки виртуальные, ничего не покупается и не продаётся. Здесь нет кошелька и настоящих денег.</footer>
+</div>
+
+<script>
+  var TIERS = [
+    { name: "Обычный", color: "var(--t0)", up: 0.62 },
+    { name: "Редкий", color: "var(--t1)", up: 0.41 },
+    { name: "Эпический", color: "var(--t2)", up: 0.22 },
+    { name: "Легендарный", color: "var(--t3)", up: 0 }
+  ];
+  var NAMES = ["Кристалл Нова", "Маска Эхо", "Сфера Дрейф", "Ключ Орбита", "Осколок Вега", "Печать Лира"];
+  var COST = 50, START_POINTS = 1000;
+
+  var state = { tier: 0, seed: 1, name: NAMES[0], points: START_POINTS, busy: false, log: [] };
+  var el = function (id) { return document.getElementById(id); };
+
+  function rand() { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; }
+
+  function mulberry(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function artwork(tier, seed) {
+    var r = mulberry(seed), n = 6 + tier * 2, pts = [], i, a, d;
+    for (i = 0; i < n; i++) {
+      a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      d = 66 + r() * 22;
+      pts.push([100 + Math.cos(a) * d, 100 + Math.sin(a) * d]);
+    }
+    var poly = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    var rays = pts.map(function (p, k) {
+      return k % 2 === 0 ? '<line x1="100" y1="100" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>' : "";
+    }).join("");
+    var glow = tier >= 2 ? '<circle cx="100" cy="100" r="78" style="fill:var(--t' + tier + ')" opacity=".28" filter="url(#blur)"/>' : "";
+    return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" style="stop-color:var(--t' + tier + ')" stop-opacity="1"/>' +
+      '<stop offset="1" style="stop-color:var(--t' + tier + ')" stop-opacity=".45"/></linearGradient>' +
+      '<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
+      glow +
+      '<polygon points="' + poly + '" fill="url(#g)" style="stroke:var(--t' + tier + ')" stroke-width="2" stroke-linejoin="round"/>' +
+      '<g style="stroke:var(--surface)" stroke-width="1.4" opacity=".5">' + rays + '</g>' +
+      '<circle cx="100" cy="100" r="9" style="fill:var(--surface)" opacity=".85"/></svg>';
+  }
+
+  function render() {
+    var t = TIERS[state.tier], max = state.tier === TIERS.length - 1;
+    el("art").innerHTML = artwork(state.tier, state.seed);
+    el("itemName").textContent = state.name;
+    var chip = el("tierChip");
+    chip.textContent = t.name;
+    chip.style.setProperty("--c", t.color);
+
+    el("ladder").innerHTML = TIERS.map(function (x, i) {
+      return '<li class="step' + (i === state.tier ? " now" : "") + '" style="--c:' + x.color + '"><i></i>' + x.name + "</li>";
+    }).join("");
+
+    el("odds").textContent = max ? "—" : Math.round(t.up * 100) + "%";
+    el("factUp").textContent = max ? "Максимум" : "→ " + TIERS[state.tier + 1].name;
+    el("factDown").textContent = state.tier === 0 ? "Остаётся обычным" : "↓ " + TIERS[state.tier - 1].name;
+    el("factCost").textContent = COST + " очков";
+    el("points").textContent = state.points;
+
+    var go = el("go");
+    if (max) { go.textContent = "Максимальная редкость"; go.disabled = true; }
+    else if (state.points < COST) { go.textContent = "Не хватает очков"; go.disabled = true; }
+    else { go.textContent = "Улучшить за " + COST; go.disabled = state.busy; }
+    el("newItem").textContent = state.points < COST && !max ? "Начать заново" : "Новый предмет";
+    el("newItem").disabled = state.busy;
+
+    el("log").innerHTML = state.log.length ? state.log.map(function (row) {
+      return "<li><b>" + row.name + "</b><span>" + row.from + " → " + row.to + "</span><span class=\"" + (row.ok ? "ok" : "no") + "\">" + (row.ok ? "успех" : "неудача") + "</span></li>";
+    }).join("") : "<li>Пока пусто. Нажми «Улучшить».</li>";
+  }
+
+  function attempt() {
+    if (state.busy || state.tier >= TIERS.length - 1 || state.points < COST) return;
+    state.busy = true;
+    state.points -= COST;
+    el("status").textContent = "Улучшаем…";
+    var art = el("art");
+    art.classList.remove("spin");
+    void art.offsetWidth;
+    art.classList.add("spin");
+    render();
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function () {
+      var from = state.tier, ok = rand() < TIERS[from].up;
+      state.tier = ok ? from + 1 : Math.max(0, from - 1);
+      state.log.unshift({ name: state.name, from: TIERS[from].name, to: TIERS[state.tier].name, ok: ok });
+      state.log = state.log.slice(0, 5);
+      state.busy = false;
+      art.classList.remove("spin");
+      el("status").textContent = ok
+        ? "Получилось! Теперь предмет: " + TIERS[state.tier].name + "."
+        : (from === 0 ? "Не вышло. Предмет остался обычным." : "Не вышло. Редкость упала до уровня: " + TIERS[state.tier].name + ".");
+      render();
+    }, reduced ? 250 : 900);
+  }
+
+  function fresh() {
+    if (state.busy) return;
+    if (state.points < COST) state.points = START_POINTS;
+    state.tier = 0;
+    state.seed = Math.floor(rand() * 1e9) + 1;
+    state.name = NAMES[Math.floor(rand() * NAMES.length)];
+    el("status").textContent = "Новый предмет готов.";
+    render();
+  }
+
+  el("go").addEventListener("click", attempt);
+  el("newItem").addEventListener("click", fresh);
+  state.seed = 20241;
+  render();
+</script>
+
+</body>
+</html>
