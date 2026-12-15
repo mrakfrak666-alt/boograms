@@ -19,6 +19,7 @@
   let socket;
   let sendingMessage = false;
   const pendingMessages = new Map();
+  const pendingGifts = new Map();
 
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -296,6 +297,7 @@
       refreshConversations().catch((error) => notify(error.message));
     });
     socket.on("conversation_updated", () => refreshConversations().catch((error) => notify(error.message)));
+    socket.on("gift_received", () => notify(document.documentElement.lang === "ru" ? "Вам отправили подарок! Откройте Boo и подарки." : "You received a gift! Open Boo & gifts."));
   }
 
   async function enterApp(authData) {
@@ -424,6 +426,7 @@
     socket?.disconnect();
     sendingMessage = false;
     pendingMessages.clear();
+    pendingGifts.clear();
     try { await api("/api/logout", { method: "POST" }); } catch (error) { notify(error.message); }
     socket = null;
     currentUser = null;
@@ -434,6 +437,92 @@
     const session = await api("/api/me").catch(() => ({ csrf_token: "" }));
     csrfToken = session.csrf_token;
     showAuth("login");
+  });
+
+  const booDialog = $("#boo-dialog");
+  const isRussian = () => document.documentElement.lang.toLowerCase().startsWith("ru");
+  const booText = (en, ru) => isRussian() ? ru : en;
+  let booData;
+
+  async function loadBoo() {
+    booData = await api("/api/boo");
+    $("#boo-title").textContent = booText("Boo & gifts", "Boo и подарки");
+    $("#boo-balance").textContent = `${booData.balance} Boo`;
+    $("#boo-description").textContent = booData.payments_available
+      ? booText("1 Boo = 1 UAH. Payment is processed by LiqPay.", "1 Boo = 1 грн. Оплату обрабатывает LiqPay.")
+      : booText("Purchases are not configured yet.", "Покупка валюты пока не настроена.");
+    $("#boo-amount-label").textContent = booText("Amount in Boo", "Количество Boo");
+    $("#boo-checkout").textContent = booText("Buy Boo", "Купить Boo");
+    $("#boo-checkout").disabled = !booData.payments_available;
+    $("#boo-amount").disabled = !booData.payments_available;
+    $("#gift-shop-title").textContent = booText("Gift shop", "Магазин подарков");
+    $("#gift-hint").textContent = activeChat()
+      ? booText(`Send a gift to ${activeChat().name}`, `Подарок для ${activeChat().name}`)
+      : booText("Open a conversation to send a gift.", "Откройте чат, чтобы отправить подарок.");
+    $("#gift-shop").innerHTML = Object.entries(booData.gifts).map(([id, gift]) =>
+      `<div class="gift-row"><img src="/static/gifts/${escapeHtml(id)}.svg" alt=""><span class="gift-copy"><strong>${escapeHtml(isRussian() ? gift.name_ru : gift.name)}</strong><small>${gift.price} Boo</small></span><button class="gift-send" data-gift="${escapeHtml(id)}" type="button" ${!activeChat() ? "disabled" : ""}>${booText("Send", "Отправить")}</button></div>`
+    ).join("");
+    $("#gift-collection-title").textContent = booText("Your collection", "Ваша коллекция");
+    $("#gift-collection").innerHTML = booData.received.length
+      ? booData.received.map((gift) => {
+        const info = booData.gifts[gift.gift_type];
+        if (!info) return "";
+        return `<div class="gift-row"><img src="/static/gifts/${escapeHtml(gift.gift_type)}.svg" alt=""><span class="gift-copy"><strong>${escapeHtml(isRussian() ? info.name_ru : info.name)}</strong><small>${booText("From", "От")} ${escapeHtml(gift.display_name)} (@${escapeHtml(gift.username)})</small></span></div>`;
+      }).join("")
+      : `<p class="boo-copy">${booText("No gifts yet.", "Пока нет подарков.")}</p>`;
+    $("#boo-history-title").textContent = booText("Recent purchases", "Последние покупки");
+    const statusLabels = {
+      pending: booText("Awaiting payment", "Ожидает оплаты"),
+      paid: booText("Credited", "Зачислено"),
+      review: booText("Contact support", "Обратитесь в поддержку"),
+    };
+    $("#boo-history").innerHTML = booData.payments.length
+      ? booData.payments.map((payment) => `<div class="gift-row"><span class="gift-copy"><strong>${payment.amount} Boo · ${escapeHtml(statusLabels[payment.status] || payment.status)}</strong><small>${escapeHtml(payment.id)} · ${escapeHtml(formatTime(payment.created_at))}</small></span></div>`).join("")
+      : `<p class="boo-copy">${booText("No purchases yet.", "Покупок пока нет.")}</p>`;
+  }
+
+  $("#boo-button").addEventListener("click", async () => {
+    try { await loadBoo(); booDialog.showModal(); } catch (error) { notify(error.message); }
+  });
+  $("#boo-close").addEventListener("click", () => booDialog.close());
+  $("#boo-checkout-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("#boo-checkout");
+    button.disabled = true;
+    try {
+      const checkout = await api("/api/boo/checkout", { method: "POST", body: { amount: Number($("#boo-amount").value) } });
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = checkout.checkout_url;
+      for (const name of ["data", "signature"]) {
+        const field = document.createElement("input");
+        field.type = "hidden"; field.name = name; field.value = checkout[name]; form.appendChild(field);
+      }
+      document.body.appendChild(form);
+      form.submit();
+    } catch (error) {
+      notify(error.message);
+      button.disabled = false;
+    }
+  });
+  $("#gift-shop").addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-gift]");
+    const chat = activeChat();
+    if (!button || !chat) return;
+    const key = `${chat.id}:${button.dataset.gift}`;
+    if (!pendingGifts.has(key)) pendingGifts.set(key, createIdempotencyKey());
+    button.disabled = true;
+    try {
+      await api(`/api/conversations/${chat.id}/gifts`, { method: "POST", body: {
+        gift_type: button.dataset.gift, idempotency_key: pendingGifts.get(key),
+      } });
+      pendingGifts.delete(key);
+      notify(booText("Gift sent!", "Подарок отправлен!"));
+      await loadBoo();
+    } catch (error) {
+      notify(error.message);
+      button.disabled = false;
+    }
   });
 
   $("#login-form").addEventListener("submit", (event) => { event.preventDefault(); authenticate(event.currentTarget, "/api/login"); });

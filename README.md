@@ -33,6 +33,12 @@ python -m unittest discover -s tests -v
 
 The integration test creates two accounts and separate Socket.IO clients, verifies live delivery and private-chat authorization, and confirms history survives a fresh login.
 
+## Boo and gifts
+
+Boo is an in-app balance, not a cryptocurrency; 1 Boo costs 1 UAH. Members can send original illustrated collectibles to an open conversation and see received gifts in their collection. These are not blockchain NFTs and cannot be transferred outside Boogram. The current gifts cost 25, 50 and 100 Boo.
+
+Purchases are disabled until `LIQPAY_PUBLIC_KEY`, `LIQPAY_PRIVATE_KEY`, and `PUBLIC_BASE_URL` are configured. LiqPay sends a signed server callback; returning to Boogram does not itself credit a balance. Purchases and gifts are recorded in the database, and retries do not duplicate a credit or gift. See [DEPLOYMENT.md](DEPLOYMENT.md) before enabling real payments, especially for manual refunds and reconciliation.
+
 ## Runtime
 
 Production uses Gunicorn's threaded worker with `simple-websocket`, PostgreSQL, HTTPS-only session cookies, and one app process for Socket.IO presence. Do not scale to multiple instances until shared Socket.IO coordination is configured.
