@@ -1,4 +1,6 @@
 import hmac
+import base64
+import hashlib
 import json
 import os
 import re
@@ -8,6 +10,7 @@ import threading
 import unicodedata
 from datetime import datetime, timezone
 from functools import wraps
+from decimal import Decimal, InvalidOperation
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from dotenv import load_dotenv
@@ -26,6 +29,11 @@ load_dotenv()
 socketio = SocketIO()
 _presence_lock = threading.Lock()
 _AVATAR_COLORS = ("#cf7d5f", "#508d81", "#7c8fbb", "#aa7fa0", "#d5a84e", "#718d9c")
+GIFTS = {
+    "sprout": {"name": "Lucky sprout", "name_ru": "Счастливый росток", "price": 25},
+    "star": {"name": "Pocket star", "name_ru": "Карманная звезда", "price": 50},
+    "heart": {"name": "Warm heart", "name_ru": "Тёплое сердце", "price": 100},
+}
 _USERNAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,24}$")
 _USERNAME_POLICY_PATH = os.path.join(os.path.dirname(__file__), "username_policy.json")
 _USERNAME_CHARACTER_MAP = str.maketrans({
@@ -79,6 +87,27 @@ CREATE TABLE IF NOT EXISTS message_reads (
     read_at TEXT NOT NULL,
     PRIMARY KEY(message_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS wallets (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    balance INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS boo_payments (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    amount INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gifts (
+    id TEXT PRIMARY KEY,
+    sender_id INTEGER NOT NULL REFERENCES users(id),
+    recipient_id INTEGER NOT NULL REFERENCES users(id),
+    conversation_id INTEGER NOT NULL REFERENCES conversations(id),
+    gift_type TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS gifts_recipient ON gifts(recipient_id, created_at);
 """
 
 POSTGRES_SCHEMA = """
@@ -119,6 +148,27 @@ CREATE TABLE IF NOT EXISTS message_reads (
     read_at TEXT NOT NULL,
     PRIMARY KEY(message_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS wallets (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    balance BIGINT NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS boo_payments (
+    id TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    amount INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gifts (
+    id TEXT PRIMARY KEY,
+    sender_id BIGINT NOT NULL REFERENCES users(id),
+    recipient_id BIGINT NOT NULL REFERENCES users(id),
+    conversation_id BIGINT NOT NULL REFERENCES conversations(id),
+    gift_type TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS gifts_recipient ON gifts(recipient_id, created_at);
 """
 
 
@@ -272,6 +322,11 @@ def normalize_database_url(database_url):
 
 def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def liqpay_signature(data, private_key):
+    digest = hashlib.sha3_256((private_key + data + private_key).encode()).digest()
+    return base64.b64encode(digest).decode()
 
 
 def get_db():
@@ -443,6 +498,9 @@ def create_app(test_config=None):
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0").lower() in ("1", "true", "yes") or production,
         MAX_CONTENT_LENGTH=64 * 1024,
+        LIQPAY_PUBLIC_KEY=os.environ.get("LIQPAY_PUBLIC_KEY", ""),
+        LIQPAY_PRIVATE_KEY=os.environ.get("LIQPAY_PRIVATE_KEY", ""),
+        PUBLIC_BASE_URL=os.environ.get("PUBLIC_BASE_URL", "").rstrip("/"),
     )
     if test_config:
         app.config.update(test_config)
@@ -648,6 +706,130 @@ def create_app(test_config=None):
             }
             for row in messages
         ])
+
+    @app.get("/api/boo")
+    @require_login
+    def boo_info():
+        db = get_db()
+        wallet = db.execute("SELECT balance FROM wallets WHERE user_id = ?", (g.user["id"],)).fetchone()
+        received = db.execute(
+            """SELECT gifts.id, gifts.gift_type, gifts.created_at, users.display_name, users.username
+               FROM gifts JOIN users ON users.id = gifts.sender_id
+               WHERE gifts.recipient_id = ? ORDER BY gifts.created_at DESC, gifts.id DESC LIMIT 100""",
+            (g.user["id"],),
+        ).fetchall()
+        payments = db.execute(
+            "SELECT id, amount, status, created_at FROM boo_payments WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 25",
+            (g.user["id"],),
+        ).fetchall()
+        configured = bool(app.config["LIQPAY_PUBLIC_KEY"] and app.config["LIQPAY_PRIVATE_KEY"]
+                          and app.config["PUBLIC_BASE_URL"].startswith("https://"))
+        return jsonify(balance=wallet["balance"] if wallet else 0, gifts=GIFTS,
+                       received=[dict(row) for row in received], payments=[dict(row) for row in payments],
+                       payments_available=configured)
+
+    @app.post("/api/boo/checkout")
+    @require_login
+    def boo_checkout():
+        if not csrf_matches():
+            return jsonify(error="Your session expired. Reload and try again."), 400
+        public_key, private_key = app.config["LIQPAY_PUBLIC_KEY"], app.config["LIQPAY_PRIVATE_KEY"]
+        base_url = app.config["PUBLIC_BASE_URL"]
+        if not public_key or not private_key or not base_url.startswith("https://"):
+            return jsonify(error="Payments are not configured yet.", error_ru="Оплата пока не настроена."), 503
+        amount = json_payload().get("amount")
+        if type(amount) is not int or not 1 <= amount <= 10000:
+            return jsonify(error="Choose an integer amount from 1 to 10000 Boo.",
+                           error_ru="Укажите целое количество от 1 до 10000 Boo."), 400
+        order_id = secrets.token_hex(16)
+        db = get_db()
+        db.execute("INSERT INTO boo_payments (id, user_id, amount, status, created_at) VALUES (?, ?, ?, ?, ?)",
+                   (order_id, g.user["id"], amount, "pending", now_iso()))
+        db.commit()
+        params = {"public_key": public_key, "version": 7, "action": "pay", "amount": amount,
+                  "currency": "UAH", "description": f"{amount} Boo", "order_id": order_id,
+                  "server_url": base_url + "/api/boo/liqpay/callback", "result_url": base_url + "/"}
+        data = base64.b64encode(json.dumps(params, separators=(",", ":")).encode()).decode()
+        return jsonify(data=data, signature=liqpay_signature(data, private_key),
+                       checkout_url="https://www.liqpay.ua/api/3/checkout")
+
+    @app.post("/api/boo/liqpay/callback")
+    def boo_callback():
+        private_key = app.config["LIQPAY_PRIVATE_KEY"]
+        data, signature = request.form.get("data", ""), request.form.get("signature", "")
+        if (not private_key or not data or not re.fullmatch(r"[A-Za-z0-9+/]{43}=", signature)
+                or not hmac.compare_digest(liqpay_signature(data, private_key), signature)):
+            return jsonify(error="Invalid signature."), 400
+        try:
+            payload = json.loads(base64.b64decode(data, validate=True))
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid callback")
+            amount = Decimal(str(payload.get("amount")))
+            refunded = Decimal(str(payload.get("refund_amount", 0)))
+            if not amount.is_finite() or not refunded.is_finite() or refunded < 0:
+                raise ValueError("Invalid amount")
+        except (ValueError, InvalidOperation, UnicodeDecodeError):
+            return jsonify(error="Invalid callback."), 400
+        db = get_db()
+        order_id = payload.get("order_id")
+        if not isinstance(order_id, str) or not re.fullmatch(r"[0-9a-f]{32}", order_id):
+            return jsonify(error="Invalid callback."), 400
+        order = db.execute("SELECT * FROM boo_payments WHERE id = ?", (order_id,)).fetchone()
+        if not order or payload.get("currency") != "UAH" or payload.get("public_key") != app.config["LIQPAY_PUBLIC_KEY"]:
+            return jsonify(error="Payment does not match order."), 400
+        status = payload.get("status")
+        refund = status in ("reversed", "refunded", "chargeback") or payload.get("action") == "refund" or refunded > 0
+        if refund:
+            db.execute("UPDATE boo_payments SET status = ? WHERE id = ?", ("review", order["id"]))
+            current_app.logger.warning("LiqPay order %s requires manual refund reconciliation", order["id"])
+        elif status == "success":
+            if amount != Decimal(order["amount"]):
+                return jsonify(error="Payment does not match order."), 400
+            updated = db.execute(
+                "UPDATE boo_payments SET status = ? WHERE id = ? AND status = ? RETURNING user_id, amount",
+                ("paid", order["id"], "pending"),
+            ).fetchone()
+            if updated:
+                db.execute(
+                    """INSERT INTO wallets (user_id, balance) VALUES (?, ?)
+                       ON CONFLICT (user_id) DO UPDATE SET balance = wallets.balance + excluded.balance""",
+                    (updated["user_id"], updated["amount"]),
+                )
+        db.commit()
+        return jsonify(ok=True)
+
+    @app.post("/api/conversations/<int:conversation_id>/gifts")
+    @require_login
+    def send_gift(conversation_id):
+        if not csrf_matches():
+            return jsonify(error="Your session expired. Reload and try again."), 400
+        conversation = conversation_for_user(conversation_id, g.user["id"])
+        if not conversation:
+            return jsonify(error="Conversation not found."), 404
+        data = json_payload()
+        gift_type, gift_id = data.get("gift_type"), data.get("idempotency_key")
+        if not isinstance(gift_type, str) or gift_type not in GIFTS or not isinstance(gift_id, str) or not re.fullmatch(r"[a-f0-9-]{36}", gift_id):
+            return jsonify(error="Invalid gift request."), 400
+        recipient = conversation["participant_high"] if conversation["participant_low"] == g.user["id"] else conversation["participant_low"]
+        db = get_db()
+        inserted = db.execute(
+            """INSERT INTO gifts (id, sender_id, recipient_id, conversation_id, gift_type, price, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING RETURNING id""",
+            (gift_id, g.user["id"], recipient, conversation_id, gift_type, GIFTS[gift_type]["price"], now_iso()),
+        ).fetchone()
+        if not inserted:
+            existing = db.execute("SELECT sender_id, conversation_id, gift_type FROM gifts WHERE id = ?", (gift_id,)).fetchone()
+            if existing and existing["sender_id"] == g.user["id"] and existing["conversation_id"] == conversation_id and existing["gift_type"] == gift_type:
+                return jsonify(ok=True)
+            return jsonify(error="Gift request already used."), 409
+        updated = db.execute("UPDATE wallets SET balance = balance - ? WHERE user_id = ? AND balance >= ? RETURNING balance",
+                             (GIFTS[gift_type]["price"], g.user["id"], GIFTS[gift_type]["price"])).fetchone()
+        if not updated:
+            db.connection.rollback()
+            return jsonify(error="Not enough Boo.", error_ru="Недостаточно Boo."), 400
+        db.commit()
+        socketio.emit("gift_received", {"conversation_id": conversation_id}, to=f"user:{recipient}")
+        return jsonify(ok=True, balance=updated["balance"])
 
     return app
 

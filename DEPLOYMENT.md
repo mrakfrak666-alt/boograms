@@ -57,6 +57,14 @@ Do not consider the deployment verified until the public HTTPS address is reacha
 - Do not add Gunicorn workers or scale horizontally until shared Socket.IO messaging and presence coordination have been configured and tested.
 - The included `bot.py` is a separate legacy Telegram form bot and is not part of Boogram deployment.
 
+## Boo purchases and refunds
+
+Purchases are disabled by default. To enable them, register and activate a LiqPay merchant account, configure `LIQPAY_PUBLIC_KEY`, `LIQPAY_PRIVATE_KEY` and `PUBLIC_BASE_URL` (the publicly reachable HTTPS origin, without a trailing slash) as private Render environment settings, and restart the service. Never commit or share the private key. LiqPay must be able to POST to `/api/boo/liqpay/callback`. The checkout uses UAH at 1 Boo per 1 UAH, with integer purchases from 1 to 10,000 Boo. The callback validates the signature, order, amount and currency before crediting once.
+
+Before accepting real payments, agree the merchant terms, refund policy and customer support process with your payment provider, and verify a payment and callback end to end using LiqPay's current testing procedure. Local tests do not verify LiqPay, its callbacks, or a deployed service. A customer returning to the site is not proof of payment; pending orders need provider-side investigation if a callback never arrives.
+
+Refunds and chargebacks are **not automatic**: Boo already credited or spent is not removed and gifts are not revoked. A refund-related callback marks the order `review` and logs its order ID. Monitor both the logs and `boo_payments` rows with `status = 'review'`, reconcile them with LiqPay including partial refunds, and resolve each case manually through your support and accounting process. Do not treat the application as a complete refund, fraud, dispute, tax, or accounting system. Back up `wallets`, `boo_payments`, and `gifts` with the rest of the database.
+
 ## Keep local development
 
 No Render or Neon settings are needed for local SQLite development:
