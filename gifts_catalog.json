@@ -1,0 +1,2319 @@
+{
+ "gifts": {
+  "donut": {
+   "name": {
+    "ru": "Сладкий пончик",
+    "uk": "Солодкий пончик",
+    "en": "Sweet Donut"
+   },
+   "price": 15,
+   "supply": null,
+   "models": {
+    "strawberry": {
+     "name": {
+      "ru": "Клубничный",
+      "uk": "Полуничний",
+      "en": "Strawberry"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "choco": {
+     "name": {
+      "ru": "Шоколадный",
+      "uk": "Шоколадний",
+      "en": "Chocolate"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "vanilla": {
+     "name": {
+      "ru": "Ванильный",
+      "uk": "Ванільний",
+      "en": "Vanilla"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "matcha": {
+     "name": {
+      "ru": "Матча",
+      "uk": "Матча",
+      "en": "Matcha"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "caramel": {
+     "name": {
+      "ru": "Надкушенный",
+      "uk": "Надкушений",
+      "en": "Bitten Caramel"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "blueberry": {
+     "name": {
+      "ru": "Черничный",
+      "uk": "Чорничний",
+      "en": "Blueberry"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "zebra": {
+     "name": {
+      "ru": "Зебра",
+      "uk": "Зебра",
+      "en": "Zebra"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "magma": {
+     "name": {
+      "ru": "Лавовый",
+      "uk": "Лавовий",
+      "en": "Molten"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "galaxy": {
+     "name": {
+      "ru": "Космический",
+      "uk": "Космічний",
+      "en": "Galaxy"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой",
+      "uk": "Золотий",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "holo": {
+     "name": {
+      "ru": "Голограмма",
+      "uk": "Голограма",
+      "en": "Hologram"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "shroom": {
+   "name": {
+    "ru": "Гриб-дружок",
+    "uk": "Гриб-дружок",
+    "en": "Shroom Buddy"
+   },
+   "price": 25,
+   "supply": null,
+   "models": {
+    "fly": {
+     "name": {
+      "ru": "Мухомор",
+      "uk": "Мухомор",
+      "en": "Fly Agaric"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "forest": {
+     "name": {
+      "ru": "Лесной",
+      "uk": "Лісовий",
+      "en": "Forest"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "mint": {
+     "name": {
+      "ru": "Мятный",
+      "uk": "М'ятний",
+      "en": "Mint"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "berry": {
+     "name": {
+      "ru": "Ягодный",
+      "uk": "Ягідний",
+      "en": "Berry"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "sunny": {
+     "name": {
+      "ru": "Солнечный",
+      "uk": "Сонячний",
+      "en": "Sunny"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "sleepy": {
+     "name": {
+      "ru": "Соня",
+      "uk": "Сонько",
+      "en": "Sleepy"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "neon": {
+     "name": {
+      "ru": "Неоновый",
+      "uk": "Неоновий",
+      "en": "Neon"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "firefly": {
+     "name": {
+      "ru": "Светлячок",
+      "uk": "Світлячок",
+      "en": "Firefly"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "marble": {
+     "name": {
+      "ru": "Мраморный",
+      "uk": "Мармуровий",
+      "en": "Marble"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой",
+      "uk": "Золотий",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "cosmos": {
+     "name": {
+      "ru": "Звёздная ночь",
+      "uk": "Зоряна ніч",
+      "en": "Starry Night"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "cactus": {
+   "name": {
+    "ru": "Колючка",
+    "uk": "Колючка",
+    "en": "Prickly Pal"
+   },
+   "price": 35,
+   "supply": null,
+   "models": {
+    "classic": {
+     "name": {
+      "ru": "Классика",
+      "uk": "Класика",
+      "en": "Classic"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "lemon": {
+     "name": {
+      "ru": "Лимонный",
+      "uk": "Лимонний",
+      "en": "Lemon"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "rosy": {
+     "name": {
+      "ru": "Розовый",
+      "uk": "Рожевий",
+      "en": "Rosy"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "amigo": {
+     "name": {
+      "ru": "Амиго",
+      "uk": "Аміго",
+      "en": "Amigo"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "cool": {
+     "name": {
+      "ru": "Крутой",
+      "uk": "Крутий",
+      "en": "Cool"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "ice": {
+     "name": {
+      "ru": "Ледяной",
+      "uk": "Крижаний",
+      "en": "Icy"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "noir": {
+     "name": {
+      "ru": "Нуар",
+      "uk": "Нуар",
+      "en": "Noir"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "candy": {
+     "name": {
+      "ru": "Леденец",
+      "uk": "Льодяник",
+      "en": "Candy"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "neon": {
+     "name": {
+      "ru": "Цифровой",
+      "uk": "Цифровий",
+      "en": "Digital"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой",
+      "uk": "Золотий",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "opal": {
+     "name": {
+      "ru": "Опаловый",
+      "uk": "Опаловий",
+      "en": "Opal"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "boo": {
+   "name": {
+    "ru": "Плюшевый Бу",
+    "uk": "Плюшевий Бу",
+    "en": "Plush Boo"
+   },
+   "price": 50,
+   "supply": null,
+   "models": {
+    "marshmallow": {
+     "name": {
+      "ru": "Зефирка",
+      "uk": "Зефірка",
+      "en": "Marshmallow"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "mint": {
+     "name": {
+      "ru": "Мятный шарф",
+      "uk": "М'ятний шарф",
+      "en": "Minty Scarf"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "blueberry": {
+     "name": {
+      "ru": "Сонный",
+      "uk": "Сонний",
+      "en": "Sleepyhead"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "peach": {
+     "name": {
+      "ru": "Именинник",
+      "uk": "Іменинник",
+      "en": "Birthday"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "dj": {
+     "name": {
+      "ru": "Диджей",
+      "uk": "Діджей",
+      "en": "DJ"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "boss": {
+     "name": {
+      "ru": "Босс",
+      "uk": "Бос",
+      "en": "Boss"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "imp": {
+     "name": {
+      "ru": "Чертёнок",
+      "uk": "Чортеня",
+      "en": "Little Imp"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "gent": {
+     "name": {
+      "ru": "Джентльмен",
+      "uk": "Джентльмен",
+      "en": "Gentleman"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "king": {
+     "name": {
+      "ru": "Король",
+      "uk": "Король",
+      "en": "King"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой ангел",
+      "uk": "Золотий янгол",
+      "en": "Golden Angel"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "holo": {
+     "name": {
+      "ru": "Голограмма",
+      "uk": "Голограма",
+      "en": "Hologram"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "pumpkin": {
+   "name": {
+    "ru": "Тыква-фонарь",
+    "uk": "Гарбуз-ліхтар",
+    "en": "Jack Lantern"
+   },
+   "price": 75,
+   "supply": null,
+   "models": {
+    "classic": {
+     "name": {
+      "ru": "Классика",
+      "uk": "Класика",
+      "en": "Classic"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "pale": {
+     "name": {
+      "ru": "Бледная",
+      "uk": "Блідий",
+      "en": "Pale"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "cutie": {
+     "name": {
+      "ru": "Милашка",
+      "uk": "Милашка",
+      "en": "Cutie"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "witch": {
+     "name": {
+      "ru": "Ведьма",
+      "uk": "Відьма",
+      "en": "Witch"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "toxic": {
+     "name": {
+      "ru": "Ядовитая",
+      "uk": "Отруйний",
+      "en": "Toxic"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "midnight": {
+     "name": {
+      "ru": "Полночь",
+      "uk": "Опівніч",
+      "en": "Midnight"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "bat": {
+     "name": {
+      "ru": "Летучая мышь",
+      "uk": "Кажан",
+      "en": "Bat"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "inferno": {
+     "name": {
+      "ru": "Адская",
+      "uk": "Пекельний",
+      "en": "Inferno"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "amethyst": {
+     "name": {
+      "ru": "Аметист",
+      "uk": "Аметист",
+      "en": "Amethyst"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золотий",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "spirit": {
+     "name": {
+      "ru": "Дух",
+      "uk": "Дух",
+      "en": "Spirit"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "loaf": {
+   "name": {
+    "ru": "Котобулка",
+    "uk": "Котобулка",
+    "en": "Cat Loaf"
+   },
+   "price": 100,
+   "supply": null,
+   "models": {
+    "ginger": {
+     "name": {
+      "ru": "Рыжик",
+      "uk": "Рудик",
+      "en": "Ginger"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "toast": {
+     "name": {
+      "ru": "Тост с маслом",
+      "uk": "Тост з маслом",
+      "en": "Buttered Toast"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "snow": {
+     "name": {
+      "ru": "Снежок",
+      "uk": "Сніжок",
+      "en": "Snowball"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "ash": {
+     "name": {
+      "ru": "Дымок",
+      "uk": "Димок",
+      "en": "Smokey"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "night": {
+     "name": {
+      "ru": "Ночка",
+      "uk": "Нічка",
+      "en": "Midnight"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "siam": {
+     "name": {
+      "ru": "Сиам",
+      "uk": "Сіам",
+      "en": "Siamese"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "fisher": {
+     "name": {
+      "ru": "Рыбак",
+      "uk": "Рибалка",
+      "en": "Fisher"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "boss": {
+     "name": {
+      "ru": "Босс",
+      "uk": "Бос",
+      "en": "Boss"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "cotton": {
+     "name": {
+      "ru": "Сладкая вата",
+      "uk": "Цукрова вата",
+      "en": "Cotton Candy"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золота",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "cosmo": {
+     "name": {
+      "ru": "Космокот",
+      "uk": "Космокіт",
+      "en": "Cosmo Cat"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "storm": {
+   "name": {
+    "ru": "Гроза в банке",
+    "uk": "Гроза в банці",
+    "en": "Jar of Storm"
+   },
+   "price": 150,
+   "supply": null,
+   "models": {
+    "storm": {
+     "name": {
+      "ru": "Гроза",
+      "uk": "Гроза",
+      "en": "Thunder"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "dusk": {
+     "name": {
+      "ru": "Закат",
+      "uk": "Захід сонця",
+      "en": "Dusk"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "acid": {
+     "name": {
+      "ru": "Кислотный дождь",
+      "uk": "Кислотний дощ",
+      "en": "Acid Rain"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "aurora": {
+     "name": {
+      "ru": "Северное сияние",
+      "uk": "Північне сяйво",
+      "en": "Aurora"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "ember": {
+     "name": {
+      "ru": "Огонёк",
+      "uk": "Вогник",
+      "en": "Ember"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "rose": {
+     "name": {
+      "ru": "Розовая буря",
+      "uk": "Рожева буря",
+      "en": "Rose Storm"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "bluefire": {
+     "name": {
+      "ru": "Синее пламя",
+      "uk": "Синє полум'я",
+      "en": "Blue Flame"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "galaxy": {
+     "name": {
+      "ru": "Галактика",
+      "uk": "Галактика",
+      "en": "Galaxy"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "blackstorm": {
+     "name": {
+      "ru": "Чёрная буря",
+      "uk": "Чорна буря",
+      "en": "Black Storm"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "sun": {
+     "name": {
+      "ru": "Золотая галактика",
+      "uk": "Золота галактика",
+      "en": "Golden Galaxy"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "prism": {
+     "name": {
+      "ru": "Призма",
+      "uk": "Призма",
+      "en": "Prism"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "planet": {
+   "name": {
+    "ru": "Карманная планета",
+    "uk": "Кишенькова планета",
+    "en": "Pocket Planet"
+   },
+   "price": 200,
+   "supply": null,
+   "models": {
+    "peach": {
+     "name": {
+      "ru": "Персик",
+      "uk": "Персик",
+      "en": "Peach"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "ocean": {
+     "name": {
+      "ru": "Океания",
+      "uk": "Океанія",
+      "en": "Oceania"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "rusty": {
+     "name": {
+      "ru": "Ржавая",
+      "uk": "Іржава",
+      "en": "Rusty"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "mint": {
+     "name": {
+      "ru": "Мятная",
+      "uk": "М'ятна",
+      "en": "Mint"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "lilac": {
+     "name": {
+      "ru": "Сиреневая",
+      "uk": "Бузкова",
+      "en": "Lilac"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "cheese": {
+     "name": {
+      "ru": "Сырная",
+      "uk": "Сирна",
+      "en": "Cheese"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "frost": {
+     "name": {
+      "ru": "Ледяная",
+      "uk": "Крижана",
+      "en": "Frost"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "magma": {
+     "name": {
+      "ru": "Лавовая",
+      "uk": "Лавова",
+      "en": "Magma"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "dark": {
+     "name": {
+      "ru": "Тёмная материя",
+      "uk": "Темна матерія",
+      "en": "Dark Matter"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золота",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "quasar": {
+     "name": {
+      "ru": "Квазар",
+      "uk": "Квазар",
+      "en": "Quasar"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "lamp": {
+   "name": {
+    "ru": "Лава-лампа",
+    "uk": "Лава-лампа",
+    "en": "Lava Lamp"
+   },
+   "price": 300,
+   "supply": null,
+   "models": {
+    "retro": {
+     "name": {
+      "ru": "Ретро",
+      "uk": "Ретро",
+      "en": "Retro"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "lime": {
+     "name": {
+      "ru": "Лайм",
+      "uk": "Лайм",
+      "en": "Lime"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "gum": {
+     "name": {
+      "ru": "Жвачка",
+      "uk": "Жуйка",
+      "en": "Bubblegum"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "ocean": {
+     "name": {
+      "ru": "Океан",
+      "uk": "Океан",
+      "en": "Ocean"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "ruby": {
+     "name": {
+      "ru": "Рубин",
+      "uk": "Рубін",
+      "en": "Ruby"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "mono": {
+     "name": {
+      "ru": "Монохром",
+      "uk": "Монохром",
+      "en": "Mono"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "toxic": {
+     "name": {
+      "ru": "Токсик",
+      "uk": "Токсик",
+      "en": "Toxic"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "magma": {
+     "name": {
+      "ru": "Магма",
+      "uk": "Магма",
+      "en": "Magma"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "aurora": {
+     "name": {
+      "ru": "Аврора",
+      "uk": "Аврора",
+      "en": "Aurora"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золота",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "plasma": {
+     "name": {
+      "ru": "Плазма",
+      "uk": "Плазма",
+      "en": "Plasma"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "ufo": {
+   "name": {
+    "ru": "Мини-НЛО",
+    "uk": "Міні-НЛО",
+    "en": "Tiny UFO"
+   },
+   "price": 400,
+   "supply": 10000,
+   "models": {
+    "scout": {
+     "name": {
+      "ru": "Разведчик",
+      "uk": "Розвідник",
+      "en": "Scout"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "minty": {
+     "name": {
+      "ru": "Мятный",
+      "uk": "М'ятний",
+      "en": "Minty"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "cherry": {
+     "name": {
+      "ru": "Вишнёвый",
+      "uk": "Вишневий",
+      "en": "Cherry"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "taxi": {
+     "name": {
+      "ru": "Такси",
+      "uk": "Таксі",
+      "en": "Taxi"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "gum": {
+     "name": {
+      "ru": "Жвачка",
+      "uk": "Жуйка",
+      "en": "Bubblegum"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "stealth": {
+     "name": {
+      "ru": "Стелс",
+      "uk": "Стелс",
+      "en": "Stealth"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "ranger": {
+     "name": {
+      "ru": "Рейнджер",
+      "uk": "Рейнджер",
+      "en": "Ranger"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "copper": {
+     "name": {
+      "ru": "Медный",
+      "uk": "Мідний",
+      "en": "Copper"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "starship": {
+     "name": {
+      "ru": "Звездолёт",
+      "uk": "Зореліт",
+      "en": "Starship"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой",
+      "uk": "Золотий",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "phase": {
+     "name": {
+      "ru": "Фазовый",
+      "uk": "Фазовий",
+      "en": "Phase"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "console": {
+   "name": {
+    "ru": "Бу-приставка",
+    "uk": "Бу-приставка",
+    "en": "Boo Console"
+   },
+   "price": 500,
+   "supply": 10000,
+   "models": {
+    "classic": {
+     "name": {
+      "ru": "Сиреневая",
+      "uk": "Бузкова",
+      "en": "Lilac"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "berry": {
+     "name": {
+      "ru": "Ягодная",
+      "uk": "Ягідна",
+      "en": "Berry"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "teal": {
+     "name": {
+      "ru": "Бирюза",
+      "uk": "Бірюза",
+      "en": "Teal"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "sunny": {
+     "name": {
+      "ru": "Солнечная",
+      "uk": "Сонячна",
+      "en": "Sunny"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "kiwi": {
+     "name": {
+      "ru": "Киви",
+      "uk": "Ківі",
+      "en": "Kiwi"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "noir": {
+     "name": {
+      "ru": "Нуар",
+      "uk": "Нуар",
+      "en": "Noir"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "grape": {
+     "name": {
+      "ru": "Прозрачная",
+      "uk": "Прозора",
+      "en": "See-through"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "wood": {
+     "name": {
+      "ru": "Деревянная",
+      "uk": "Дерев'яна",
+      "en": "Wooden"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "neon": {
+     "name": {
+      "ru": "Неоновая",
+      "uk": "Неонова",
+      "en": "Neon"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золота",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "glitch": {
+     "name": {
+      "ru": "Глитч",
+      "uk": "Глітч",
+      "en": "Glitch"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "heart": {
+   "name": {
+    "ru": "Хрустальное сердце",
+    "uk": "Кришталеве серце",
+    "en": "Crystal Heart"
+   },
+   "price": 750,
+   "supply": 8000,
+   "models": {
+    "rose": {
+     "name": {
+      "ru": "Розовый кварц",
+      "uk": "Рожевий кварц",
+      "en": "Rose Quartz"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "aqua": {
+     "name": {
+      "ru": "Аквамарин",
+      "uk": "Аквамарин",
+      "en": "Aquamarine"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "emerald": {
+     "name": {
+      "ru": "Изумруд",
+      "uk": "Смарагд",
+      "en": "Emerald"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "amethyst": {
+     "name": {
+      "ru": "Аметист",
+      "uk": "Аметист",
+      "en": "Amethyst"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "citrine": {
+     "name": {
+      "ru": "Цитрин",
+      "uk": "Цитрин",
+      "en": "Citrine"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "ruby": {
+     "name": {
+      "ru": "Рубин",
+      "uk": "Рубін",
+      "en": "Ruby"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "ice": {
+     "name": {
+      "ru": "Вечный лёд",
+      "uk": "Вічний лід",
+      "en": "Eternal Ice"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "obsidian": {
+     "name": {
+      "ru": "Обсидиан",
+      "uk": "Обсидіан",
+      "en": "Obsidian"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "opal": {
+     "name": {
+      "ru": "Опал",
+      "uk": "Опал",
+      "en": "Opal"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотое",
+      "uk": "Золоте",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "nebula": {
+     "name": {
+      "ru": "Туманность",
+      "uk": "Туманність",
+      "en": "Nebula"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "sword": {
+   "name": {
+    "ru": "Клинок героя",
+    "uk": "Клинок героя",
+    "en": "Hero Blade"
+   },
+   "price": 1000,
+   "supply": 5000,
+   "models": {
+    "steel": {
+     "name": {
+      "ru": "Стальной",
+      "uk": "Сталевий",
+      "en": "Steel"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "frost": {
+     "name": {
+      "ru": "Морозный",
+      "uk": "Морозний",
+      "en": "Frost"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "elven": {
+     "name": {
+      "ru": "Эльфийский",
+      "uk": "Ельфійський",
+      "en": "Elven"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "ember": {
+     "name": {
+      "ru": "Закалённый",
+      "uk": "Загартований",
+      "en": "Tempered"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "moon": {
+     "name": {
+      "ru": "Лунный",
+      "uk": "Місячний",
+      "en": "Moonlit"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "venom": {
+     "name": {
+      "ru": "Ядовитый",
+      "uk": "Отруйний",
+      "en": "Venom"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "ruby": {
+     "name": {
+      "ru": "Рубиновый",
+      "uk": "Рубіновий",
+      "en": "Ruby"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "shadow": {
+     "name": {
+      "ru": "Теневой",
+      "uk": "Тіньовий",
+      "en": "Shadow"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "inferno": {
+     "name": {
+      "ru": "Инферно",
+      "uk": "Інферно",
+      "en": "Inferno"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "dawn": {
+     "name": {
+      "ru": "Рассвет",
+      "uk": "Світанок",
+      "en": "Dawn"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "spectrum": {
+     "name": {
+      "ru": "Спектр",
+      "uk": "Спектр",
+      "en": "Spectrum"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "egg": {
+   "name": {
+    "ru": "Драконье яйцо",
+    "uk": "Драконяче яйце",
+    "en": "Dragon Egg"
+   },
+   "price": 1500,
+   "supply": 3000,
+   "models": {
+    "moss": {
+     "name": {
+      "ru": "Лесной дракон",
+      "uk": "Лісовий дракон",
+      "en": "Forest Dragon"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "coral": {
+     "name": {
+      "ru": "Коралловый",
+      "uk": "Кораловий",
+      "en": "Coral"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "sea": {
+     "name": {
+      "ru": "Морской дракон",
+      "uk": "Морський дракон",
+      "en": "Sea Dragon"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "violet": {
+     "name": {
+      "ru": "Фиалковый",
+      "uk": "Фіалковий",
+      "en": "Violet"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "sand": {
+     "name": {
+      "ru": "Песчаный",
+      "uk": "Піщаний",
+      "en": "Sandy"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "ice": {
+     "name": {
+      "ru": "Ледяной дракон",
+      "uk": "Крижаний дракон",
+      "en": "Ice Dragon"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "noir": {
+     "name": {
+      "ru": "Ночной дракон",
+      "uk": "Нічний дракон",
+      "en": "Night Dragon"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "magma": {
+     "name": {
+      "ru": "Магма",
+      "uk": "Магма",
+      "en": "Magma"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "sapphire": {
+     "name": {
+      "ru": "Сапфировый",
+      "uk": "Сапфіровий",
+      "en": "Sapphire"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотой дракон",
+      "uk": "Золотий дракон",
+      "en": "Golden Dragon"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "starry": {
+     "name": {
+      "ru": "Звёздный дракон",
+      "uk": "Зоряний дракон",
+      "en": "Star Dragon"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "crown": {
+   "name": {
+    "ru": "Королевская корона",
+    "uk": "Королівська корона",
+    "en": "Royal Crown"
+   },
+   "price": 2500,
+   "supply": 2000,
+   "models": {
+    "silver": {
+     "name": {
+      "ru": "Серебро",
+      "uk": "Срібло",
+      "en": "Silver"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "rosegold": {
+     "name": {
+      "ru": "Розовое золото",
+      "uk": "Рожеве золото",
+      "en": "Rose Gold"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "bronze": {
+     "name": {
+      "ru": "Бронза",
+      "uk": "Бронза",
+      "en": "Bronze"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "imperial": {
+     "name": {
+      "ru": "Императорская",
+      "uk": "Імператорська",
+      "en": "Imperial"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "emerald": {
+     "name": {
+      "ru": "Изумрудная",
+      "uk": "Смарагдова",
+      "en": "Emerald"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "thorns": {
+     "name": {
+      "ru": "Шипы",
+      "uk": "Шипи",
+      "en": "Thorns"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "frost": {
+     "name": {
+      "ru": "Снежная",
+      "uk": "Снігова",
+      "en": "Frost"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "midnight": {
+     "name": {
+      "ru": "Полночь",
+      "uk": "Опівніч",
+      "en": "Midnight"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "inferno": {
+     "name": {
+      "ru": "Адская",
+      "uk": "Пекельна",
+      "en": "Inferno"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "sun": {
+     "name": {
+      "ru": "Солнечная",
+      "uk": "Сонячна",
+      "en": "Sun"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "prism": {
+     "name": {
+      "ru": "Призма",
+      "uk": "Призма",
+      "en": "Prism"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "diamond": {
+   "name": {
+    "ru": "Большой алмаз",
+    "uk": "Великий діамант",
+    "en": "Grand Diamond"
+   },
+   "price": 5000,
+   "supply": 1000,
+   "models": {
+    "clear": {
+     "name": {
+      "ru": "Прозрачный",
+      "uk": "Прозорий",
+      "en": "Clear"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "sky": {
+     "name": {
+      "ru": "Небесный",
+      "uk": "Небесний",
+      "en": "Sky"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "rose": {
+     "name": {
+      "ru": "Розовый",
+      "uk": "Рожевий",
+      "en": "Pink"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "lime": {
+     "name": {
+      "ru": "Лаймовый",
+      "uk": "Лаймовий",
+      "en": "Lime"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "violet": {
+     "name": {
+      "ru": "Фиолетовый",
+      "uk": "Фіолетовий",
+      "en": "Violet"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "canary": {
+     "name": {
+      "ru": "Канареечный",
+      "uk": "Канарковий",
+      "en": "Canary"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "ruby": {
+     "name": {
+      "ru": "Красный",
+      "uk": "Червоний",
+      "en": "Red"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "emerald": {
+     "name": {
+      "ru": "Зелёный",
+      "uk": "Зелений",
+      "en": "Green"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "black": {
+     "name": {
+      "ru": "Чёрный",
+      "uk": "Чорний",
+      "en": "Black"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "sun": {
+     "name": {
+      "ru": "Солнечный",
+      "uk": "Сонячний",
+      "en": "Sun"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "ghost": {
+     "name": {
+      "ru": "Призрачный",
+      "uk": "Примарний",
+      "en": "Phantom"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  },
+  "hole": {
+   "name": {
+    "ru": "Чёрная дыра",
+    "uk": "Чорна діра",
+    "en": "Black Hole"
+   },
+   "price": 10000,
+   "supply": 500,
+   "models": {
+    "amber": {
+     "name": {
+      "ru": "Янтарная",
+      "uk": "Бурштинова",
+      "en": "Amber"
+     },
+     "tier": "common",
+     "weight": 200
+    },
+    "azure": {
+     "name": {
+      "ru": "Лазурная",
+      "uk": "Лазурова",
+      "en": "Azure"
+     },
+     "tier": "common",
+     "weight": 170
+    },
+    "violet": {
+     "name": {
+      "ru": "Фиолетовая",
+      "uk": "Фіолетова",
+      "en": "Violet"
+     },
+     "tier": "common",
+     "weight": 150
+    },
+    "emerald": {
+     "name": {
+      "ru": "Изумрудная",
+      "uk": "Смарагдова",
+      "en": "Emerald"
+     },
+     "tier": "common",
+     "weight": 130
+    },
+    "rose": {
+     "name": {
+      "ru": "Розовая",
+      "uk": "Рожева",
+      "en": "Rose"
+     },
+     "tier": "common",
+     "weight": 110
+    },
+    "white": {
+     "name": {
+      "ru": "Белая",
+      "uk": "Біла",
+      "en": "White"
+     },
+     "tier": "uncommon",
+     "weight": 90
+    },
+    "crimson": {
+     "name": {
+      "ru": "Багровая",
+      "uk": "Багряна",
+      "en": "Crimson"
+     },
+     "tier": "uncommon",
+     "weight": 70
+    },
+    "duo": {
+     "name": {
+      "ru": "Двойная",
+      "uk": "Подвійна",
+      "en": "Dual"
+     },
+     "tier": "rare",
+     "weight": 45
+    },
+    "acid": {
+     "name": {
+      "ru": "Кислотная",
+      "uk": "Кислотна",
+      "en": "Acid"
+     },
+     "tier": "epic",
+     "weight": 25
+    },
+    "gold": {
+     "name": {
+      "ru": "Золотая",
+      "uk": "Золота",
+      "en": "Golden"
+     },
+     "tier": "legendary",
+     "weight": 10
+    },
+    "rainbow": {
+     "name": {
+      "ru": "Радужная",
+      "uk": "Райдужна",
+      "en": "Rainbow"
+     },
+     "tier": "mythic",
+     "weight": 0
+    }
+   }
+  }
+ },
+ "backdrops": {
+  "midnight": {
+   "name": {
+    "ru": "Полночь",
+    "uk": "Опівніч",
+    "en": "Midnight"
+   },
+   "center": "#5b62c9",
+   "edge": "#23265c",
+   "pattern": "#15173d",
+   "tier": "common",
+   "weight": 65
+  },
+  "mint": {
+   "name": {
+    "ru": "Мята",
+    "uk": "М'ята",
+    "en": "Mint"
+   },
+   "center": "#8ee8c4",
+   "edge": "#2f9f80",
+   "pattern": "#1c6d59",
+   "tier": "common",
+   "weight": 65
+  },
+  "sunset": {
+   "name": {
+    "ru": "Закат",
+    "uk": "Захід",
+    "en": "Sunset"
+   },
+   "center": "#ffb988",
+   "edge": "#e0566e",
+   "pattern": "#a02f4e",
+   "tier": "common",
+   "weight": 65
+  },
+  "lavender": {
+   "name": {
+    "ru": "Лаванда",
+    "uk": "Лаванда",
+    "en": "Lavender"
+   },
+   "center": "#cbb9ff",
+   "edge": "#7c64da",
+   "pattern": "#523fa6",
+   "tier": "common",
+   "weight": 65
+  },
+  "ocean": {
+   "name": {
+    "ru": "Океан",
+    "uk": "Океан",
+    "en": "Ocean"
+   },
+   "center": "#6fcfff",
+   "edge": "#216edb",
+   "pattern": "#1449a0",
+   "tier": "common",
+   "weight": 65
+  },
+  "forest": {
+   "name": {
+    "ru": "Лес",
+    "uk": "Ліс",
+    "en": "Forest"
+   },
+   "center": "#9ad67c",
+   "edge": "#33804c",
+   "pattern": "#1d5733",
+   "tier": "common",
+   "weight": 65
+  },
+  "sand": {
+   "name": {
+    "ru": "Песок",
+    "uk": "Пісок",
+    "en": "Sand"
+   },
+   "center": "#f2dcb0",
+   "edge": "#bf9a62",
+   "pattern": "#8a6a3a",
+   "tier": "common",
+   "weight": 65
+  },
+  "cherry": {
+   "name": {
+    "ru": "Вишня",
+    "uk": "Вишня",
+    "en": "Cherry"
+   },
+   "center": "#ff97a6",
+   "edge": "#bd2d50",
+   "pattern": "#7f1734",
+   "tier": "common",
+   "weight": 65
+  },
+  "graphite": {
+   "name": {
+    "ru": "Графит",
+    "uk": "Графіт",
+    "en": "Graphite"
+   },
+   "center": "#9aa1ae",
+   "edge": "#414753",
+   "pattern": "#272b34",
+   "tier": "common",
+   "weight": 65
+  },
+  "cocoa": {
+   "name": {
+    "ru": "Какао",
+    "uk": "Какао",
+    "en": "Cocoa"
+   },
+   "center": "#cb9d7e",
+   "edge": "#714634",
+   "pattern": "#4a2a1e",
+   "tier": "common",
+   "weight": 65
+  },
+  "sky": {
+   "name": {
+    "ru": "Небо",
+    "uk": "Небо",
+    "en": "Sky"
+   },
+   "center": "#b7defd",
+   "edge": "#609fea",
+   "pattern": "#3a72bd",
+   "tier": "common",
+   "weight": 65
+  },
+  "rose": {
+   "name": {
+    "ru": "Роза",
+    "uk": "Троянда",
+    "en": "Rose"
+   },
+   "center": "#ffc3df",
+   "edge": "#da679f",
+   "pattern": "#a33f73",
+   "tier": "common",
+   "weight": 65
+  },
+  "emerald": {
+   "name": {
+    "ru": "Изумруд",
+    "uk": "Смарагд",
+    "en": "Emerald"
+   },
+   "center": "#45e6a8",
+   "edge": "#0b7360",
+   "pattern": "#064a40",
+   "tier": "rare",
+   "weight": 34
+  },
+  "amethyst": {
+   "name": {
+    "ru": "Аметист",
+    "uk": "Аметист",
+    "en": "Amethyst"
+   },
+   "center": "#cb82ff",
+   "edge": "#6124b8",
+   "pattern": "#3d1180",
+   "tier": "rare",
+   "weight": 34
+  },
+  "azure": {
+   "name": {
+    "ru": "Лазурь",
+    "uk": "Лазур",
+    "en": "Azure"
+   },
+   "center": "#56ecff",
+   "edge": "#0c80d6",
+   "pattern": "#07569a",
+   "tier": "rare",
+   "weight": 34
+  },
+  "ruby": {
+   "name": {
+    "ru": "Рубин",
+    "uk": "Рубін",
+    "en": "Ruby"
+   },
+   "center": "#ff6d80",
+   "edge": "#93102f",
+   "pattern": "#5f051b",
+   "tier": "rare",
+   "weight": 34
+  },
+  "lime": {
+   "name": {
+    "ru": "Лайм",
+    "uk": "Лайм",
+    "en": "Lime"
+   },
+   "center": "#c6ff70",
+   "edge": "#2fa650",
+   "pattern": "#1a7035",
+   "tier": "rare",
+   "weight": 34
+  },
+  "aurora": {
+   "name": {
+    "ru": "Сияние",
+    "uk": "Сяйво",
+    "en": "Aurora"
+   },
+   "center": "#66ffd0",
+   "edge": "#5c40de",
+   "pattern": "#3a2596",
+   "tier": "epic",
+   "weight": 20
+  },
+  "lava": {
+   "name": {
+    "ru": "Лава",
+    "uk": "Лава",
+    "en": "Lava"
+   },
+   "center": "#ffbc4a",
+   "edge": "#c5311a",
+   "pattern": "#861708",
+   "tier": "epic",
+   "weight": 20
+  },
+  "onyx": {
+   "name": {
+    "ru": "Чёрный бархат",
+    "uk": "Чорний оксамит",
+    "en": "Black Velvet"
+   },
+   "center": "#46404f",
+   "edge": "#0d0b13",
+   "pattern": "#c79a3c",
+   "tier": "legendary",
+   "weight": 5
+  },
+  "gold": {
+   "name": {
+    "ru": "Чистое золото",
+    "uk": "Чисте золото",
+    "en": "Pure Gold"
+   },
+   "center": "#ffe898",
+   "edge": "#c98a20",
+   "pattern": "#8f5c0a",
+   "tier": "legendary",
+   "weight": 5
+  }
+ },
+ "symbols": {
+  "ghost": {
+   "name": {
+    "ru": "Призрак",
+    "uk": "Привид",
+    "en": "Ghost"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "heart": {
+   "name": {
+    "ru": "Сердце",
+    "uk": "Серце",
+    "en": "Heart"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "star": {
+   "name": {
+    "ru": "Звезда",
+    "uk": "Зірка",
+    "en": "Star"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "bolt": {
+   "name": {
+    "ru": "Молния",
+    "uk": "Блискавка",
+    "en": "Bolt"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "moon": {
+   "name": {
+    "ru": "Луна",
+    "uk": "Місяць",
+    "en": "Moon"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "paw": {
+   "name": {
+    "ru": "Лапка",
+    "uk": "Лапка",
+    "en": "Paw"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "flame": {
+   "name": {
+    "ru": "Пламя",
+    "uk": "Полум'я",
+    "en": "Flame"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "snow": {
+   "name": {
+    "ru": "Снежинка",
+    "uk": "Сніжинка",
+    "en": "Snowflake"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "leaf": {
+   "name": {
+    "ru": "Лист",
+    "uk": "Листок",
+    "en": "Leaf"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "note": {
+   "name": {
+    "ru": "Нота",
+    "uk": "Нота",
+    "en": "Note"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "drop": {
+   "name": {
+    "ru": "Капля",
+    "uk": "Крапля",
+    "en": "Drop"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "shroom": {
+   "name": {
+    "ru": "Грибок",
+    "uk": "Грибочок",
+    "en": "Shroom"
+   },
+   "tier": "common",
+   "weight": 65
+  },
+  "key": {
+   "name": {
+    "ru": "Ключ",
+    "uk": "Ключ",
+    "en": "Key"
+   },
+   "tier": "rare",
+   "weight": 34
+  },
+  "anchor": {
+   "name": {
+    "ru": "Якорь",
+    "uk": "Якір",
+    "en": "Anchor"
+   },
+   "tier": "rare",
+   "weight": 34
+  },
+  "clover": {
+   "name": {
+    "ru": "Клевер",
+    "uk": "Конюшина",
+    "en": "Clover"
+   },
+   "tier": "rare",
+   "weight": 34
+  },
+  "bone": {
+   "name": {
+    "ru": "Косточка",
+    "uk": "Кісточка",
+    "en": "Bone"
+   },
+   "tier": "rare",
+   "weight": 34
+  },
+  "spade": {
+   "name": {
+    "ru": "Пика",
+    "uk": "Піка",
+    "en": "Spade"
+   },
+   "tier": "rare",
+   "weight": 34
+  },
+  "skull": {
+   "name": {
+    "ru": "Череп",
+    "uk": "Череп",
+    "en": "Skull"
+   },
+   "tier": "epic",
+   "weight": 20
+  },
+  "eye": {
+   "name": {
+    "ru": "Око",
+    "uk": "Око",
+    "en": "Eye"
+   },
+   "tier": "epic",
+   "weight": 20
+  },
+  "crown": {
+   "name": {
+    "ru": "Корона",
+    "uk": "Корона",
+    "en": "Crown"
+   },
+   "tier": "legendary",
+   "weight": 5
+  },
+  "gem": {
+   "name": {
+    "ru": "Самоцвет",
+    "uk": "Самоцвіт",
+    "en": "Gem"
+   },
+   "tier": "legendary",
+   "weight": 5
+  }
+ }
+}

@@ -25,6 +25,7 @@ The Render Blueprint keeps the existing `starter` web-service plan. Neon may off
    - `DATABASE_URL`: the Neon connection string copied in step 1.
    - `COOKIE_SECURE=1`
    - `PGSSLMODE=require`
+   - Optional: `BOO_WELCOME` (Boo for a new account, 300), `BOO_DAILY` (daily bonus by day, `25,35,45,60,80,100,150`), `BOO_GAMES_DAILY` (Boo a person can earn a day in the mini-games, 100) and `BOOGMENT_LOTS` (auctions Boogram keeps open itself, 8).
 6. Save changes and deploy. The startup initializes the Boogram tables in the configured PostgreSQL database. Check that the Render deploy succeeds and `/healthz` returns `{"status":"ok"}`.
 
 The service uses Gunicorn's `gthread` worker with `simple-websocket`, which supports Flask-SocketIO WebSockets. Keep the service at one instance: online presence and socket rooms are currently in process and are not shared across instances.
@@ -54,6 +55,11 @@ Do not consider the deployment verified until the public HTTPS address is reacha
 - Keep `SECRET_KEY` unchanged across deploys. Rotating it signs out active sessions but does not remove database records.
 - Session cookies are HTTP-only, same-site, and secure in production. Keep the public service on HTTPS.
 - Messages are not end-to-end encrypted.
+- Photos, voice messages and avatars are stored in the same database (up to 3 MB, 2 MB and 600 KB each), so they survive deploys but use Neon storage. Watch its size.
+- New versions add missing tables and columns at start-up and keep existing accounts, messages, balances and gifts. Existing usernames are copied into the new `usernames` table. Take a Neon backup or branch before the first deploy anyway.
+- The app is kept on phones by a service worker (`/sw.js`). It needs HTTPS, which Render provides. After a deploy, phones load the new files in the background and show them at the next start.
+- Results of mini-games played without a network arrive later, up to a week. Who walks in the town is kept in memory only and is empty after a restart.
+- Auctions close by a timer inside the app process. If the service sleeps or restarts, overdue auctions close at the next visit to Boogment or the next start of the app by any user.
 - Do not add Gunicorn workers or scale horizontally until shared Socket.IO messaging and presence coordination have been configured and tested.
 - The included `bot.py` is a separate legacy Telegram form bot and is not part of Boogram deployment.
 
@@ -63,7 +69,20 @@ Purchases are disabled by default. To enable them, register and activate a LiqPa
 
 Before accepting real payments, agree the merchant terms, refund policy and customer support process with your payment provider, and verify a payment and callback end to end using LiqPay's current testing procedure. Local tests do not verify LiqPay, its callbacks, or a deployed service. A customer returning to the site is not proof of payment; pending orders need provider-side investigation if a callback never arrives.
 
-Refunds and chargebacks are **not automatic**: Boo already credited or spent is not removed and gifts are not revoked. A refund-related callback marks the order `review` and logs its order ID. Monitor both the logs and `boo_payments` rows with `status = 'review'`, reconcile them with LiqPay including partial refunds, and resolve each case manually through your support and accounting process. Do not treat the application as a complete refund, fraud, dispute, tax, or accounting system. Back up `wallets`, `boo_payments`, and `gifts` with the rest of the database.
+Refunds and chargebacks are **not automatic**: Boo already credited or spent is not removed and gifts are not revoked. A refund-related callback marks the order `review` and logs its order ID. Monitor both the logs and `boo_payments` rows with `status = 'review'`, reconcile them with LiqPay including partial refunds, and resolve each case manually through your support and accounting process. Do not treat the application as a complete refund, fraud, dispute, tax, or accounting system. Back up `wallets`, `boo_payments`, `boo_ledger`, `gift_items`, `gift_ops`, `usernames`, `deeds` and the `market_*` tables with the rest of the database. Boo can be sent to other people and spent at Boogment, so refunded Boo may already be with someone else.
+
+Boo can be staked on chance in the upgrader and passed between people. Selling it for money may therefore count as gambling where you operate; get legal advice before enabling purchases.
+
+## The game without a server
+
+Boogram can also be published as plain files: games, the town, gifts, the market and chats with characters, everything on the phone of the player and without accounts.
+
+```sh
+pip install -r requirements.txt
+python tools/build_offline.py   # writes the folder dist/
+```
+
+Put the content of `dist/` on any static hosting with HTTPS. For GitHub Pages, push it to a branch such as `gh-pages` and choose that branch in the repository's **Settings**, **Pages**. Paths are relative, so a subfolder like `https://name.github.io/boogram/` works. After the first visit the game opens without a network, and a phone can add it to the home screen. Boo and gifts of this version live on that phone only; clearing the browser's data erases them.
 
 ## Keep local development
 

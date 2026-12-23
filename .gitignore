@@ -8,5 +8,6 @@ instance/
 *.db
 *.pem
 *.key
+dist/
 __pycache__/
 *.py[cod]

@@ -315,7 +315,12 @@ class MessengerIntegrationTests(unittest.TestCase):
                 self.updated_mapping = None
                 self.commits = 0
 
+            def insert(self, query, parameters=()):
+                return self.execute(query + " RETURNING id", parameters).fetchone()["id"]
+
             def execute(self, query, parameters=()):
+                if "username IN ('_boogram', '_saved')" in query:
+                    return SimpleNamespace(fetchall=lambda: [{"id": 1, "username": "_boogram"}, {"id": 2, "username": "_saved"}])
                 if "INSERT INTO message_idempotency" in query:
                     return PostgresCursor({"idempotency_key": parameters[0]})
                 if "INSERT INTO messages" in query:
