@@ -1,0 +1,29 @@
+{
+  "finishes": {
+    "chalk": {"name": {"ru": "Мел", "uk": "Крейда", "en": "Chalk"}, "tier": "common", "weight": 190},
+    "gum": {"name": {"ru": "Жвачка", "uk": "Жуйка", "en": "Bubblegum"}, "tier": "common", "weight": 170},
+    "jelly": {"name": {"ru": "Мармелад", "uk": "Мармелад", "en": "Jelly"}, "tier": "common", "weight": 150},
+    "cane": {"name": {"ru": "Леденец", "uk": "Льодяник", "en": "Candy Cane"}, "tier": "common", "weight": 120},
+    "dots": {"name": {"ru": "В горошек", "uk": "У горошок", "en": "Polka Dot"}, "tier": "common", "weight": 100},
+    "copper": {"name": {"ru": "Медь", "uk": "Мідь", "en": "Copper"}, "tier": "uncommon", "weight": 80},
+    "foil": {"name": {"ru": "Фольга", "uk": "Фольга", "en": "Foil"}, "tier": "uncommon", "weight": 70},
+    "glass": {"name": {"ru": "Стекло", "uk": "Скло", "en": "Glass"}, "tier": "rare", "weight": 40},
+    "neon": {"name": {"ru": "Неон", "uk": "Неон", "en": "Neon"}, "tier": "rare", "weight": 35},
+    "gold": {"name": {"ru": "Золото", "uk": "Золото", "en": "Gold"}, "tier": "epic", "weight": 20},
+    "lava": {"name": {"ru": "Лава", "uk": "Лава", "en": "Lava"}, "tier": "epic", "weight": 13},
+    "galaxy": {"name": {"ru": "Галактика", "uk": "Галактика", "en": "Galaxy"}, "tier": "legendary", "weight": 7},
+    "holo": {"name": {"ru": "Голограмма", "uk": "Голограма", "en": "Hologram"}, "tier": "legendary", "weight": 5},
+    "ecto": {"name": {"ru": "Эктоплазма", "uk": "Ектоплазма", "en": "Ectoplasm"}, "tier": "mythic", "weight": 0}
+  },
+  "house_names": [
+    "cat", "fox", "owl", "bat", "bee", "ice", "sky", "sun", "zen", "wow", "yay", "pie", "jam", "gem", "ace", "joy", "hug", "yum", "paw", "elf", "oak", "moon", "star",
+    "king", "wolf", "neon", "nova", "lava", "gold", "dark", "hero", "bear", "lion", "luck", "fire", "rain", "snow", "mint", "opal", "ruby", "jade", "zero",
+    "echo", "flow", "wave", "game", "code", "vibe", "cute", "love", "rock", "jazz", "beat", "meow", "boom", "yeti", "hawk", "crow", "dino", "duck", "frog",
+    "kiwi", "taco", "cake", "plum", "moss", "fern", "dusk", "dawn", "myth", "rune", "gear", "glow", "haze", "icon", "knot", "lime", "maze", "nest", "orca",
+    "poet", "quiz", "riot", "sage", "tide", "volt", "wisp", "yoga", "ghost", "spook", "candy", "honey", "tiger", "panda", "koala", "robot", "ninja",
+    "pixel", "space", "comet", "orbit", "storm", "queen", "magic", "dream", "night", "sugar", "berry", "lemon", "mango", "peach", "coral", "ember",
+    "frost", "spark", "cloud", "ocean", "river", "witch", "crown", "flame", "toast", "cosmos", "shadow", "spirit", "dragon", "kitten", "cookie",
+    "waffle", "banana", "winter", "summer", "rocket", "legend", "sphinx", "puzzle", "velvet", "zombie", "phantom", "thunder", "monster",
+    "unicorn", "midnight", "starlight", "moonlight", "nightfall", "snowball", "marshmallow", "daydream", "pancake"
+  ]
+}

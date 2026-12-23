@@ -2,474 +2,144 @@
 <html lang="{{ interface_language }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f1">
-  <title>Boogram | Messages</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #202b28;
-      --muted: #84908a;
-      --line: #e8ebe4;
-      --paper: #ffffff;
-      --canvas: #f6f7f1;
-      --green: #245b4d;
-      --green-dark: #19493d;
-      --green-pale: #eaf2ed;
-      --coral: #d97762;
-      --yellow: #f0c866;
-      font-family: "DM Sans", sans-serif;
-      font-synthesis: none;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--ink); background: var(--canvas); }
-    button, input, textarea { font: inherit; }
-    button { color: inherit; }
-    .app-shell { display: grid; width: min(1540px, 100%); height: 100dvh; min-height: 540px; margin: 0 auto; grid-template-columns: 344px minmax(0, 1fr) 0; overflow: hidden; background: var(--paper); box-shadow: 0 0 60px #253c3010; transition: grid-template-columns .24s ease; }
-    .app-shell.details-open { grid-template-columns: 344px minmax(0, 1fr) 286px; }
-    .sidebar { display: flex; min-width: 0; flex-direction: column; border-right: 1px solid var(--line); background: var(--paper); }
-    .brand-bar { display: flex; height: 77px; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--line); }
-    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-family: Manrope, sans-serif; font-size: 21px; font-weight: 800; letter-spacing: 0; text-decoration: none; }
-    .brand-mark { position: relative; display: grid; width: 35px; height: 35px; place-items: center; border-radius: 12px 12px 12px 4px; color: white; background: var(--green); font-size: 19px; font-weight: 800; }
-    .brand-mark::after { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border: 2px solid white; border-radius: 50%; background: var(--coral); content: ""; }
-    .icon-button { display: inline-grid; width: 38px; height: 38px; flex: none; place-items: center; border: 0; border-radius: 12px; color: #64716b; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; transition: color .16s, background .16s, transform .16s; }
-    .icon-button:hover { color: var(--green-dark); background: var(--green-pale); }
-    .icon-button:active { transform: scale(.94); }
-    .profile-row { display: flex; align-items: center; gap: 11px; padding: 19px 22px 15px; }
-    .avatar { position: relative; display: grid; width: 45px; height: 45px; flex: none; place-items: center; overflow: hidden; border-radius: 16px; color: var(--avatar-ink, #fff); background: var(--avatar-bg, #668c7b); font-size: 13px; font-weight: 700; }
-    .avatar.round { border-radius: 50%; }
-    .avatar.small { width: 42px; height: 42px; border-radius: 15px; font-size: 12px; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .profile-copy { min-width: 0; flex: 1; }
-    .profile-name { margin: 0; font-size: 13px; font-weight: 700; }
-    .profile-state { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
-    .search-wrap { position: relative; margin: 4px 18px 13px; }
-    .search-icon { position: absolute; top: 50%; left: 13px; color: #89958e; font-size: 16px; transform: translateY(-53%); pointer-events: none; }
-    .search-input { width: 100%; height: 42px; padding: 0 13px 0 38px; border: 1px solid transparent; border-radius: 12px; outline: 0; color: var(--ink); background: #f4f6f2; font-size: 12px; transition: border-color .16s, background .16s; }
-    .search-input:focus { border-color: #9ab6a7; background: white; }
-    .search-input::placeholder { color: #9aa39e; }
-    .filter-tabs { display: flex; gap: 5px; padding: 0 18px 12px; border-bottom: 1px solid var(--line); }
-    .filter-tab { padding: 8px 11px; border: 0; border-radius: 9px; color: #7c8982; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; transition: color .16s, background .16s; }
-    .filter-tab:hover { color: var(--green); }
-    .filter-tab.active { color: var(--green-dark); background: var(--green-pale); }
-    .section-label { display: flex; align-items: center; justify-content: space-between; padding: 17px 21px 8px; color: #929b95; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-    .section-label .count { color: #a4aca7; font-weight: 600; }
-    .chat-list { flex: 1; overflow: auto; padding: 0 9px 14px; }
-    .chat-row { position: relative; display: flex; width: 100%; align-items: center; gap: 11px; padding: 10px 11px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; text-align: left; animation: appear .28s both; }
-    .chat-row:hover { background: #f7f8f5; }
-    .chat-row.selected { background: #edf4ef; }
-    .chat-row.selected::before { position: absolute; left: -9px; width: 3px; height: 26px; border-radius: 0 3px 3px 0; background: var(--green); content: ""; }
-    .chat-row .avatar { width: 44px; height: 44px; }
-    .online-dot { position: absolute; right: -1px; bottom: 0; width: 12px; height: 12px; border: 2px solid white; border-radius: 50%; background: #56a87a; }
-    .chat-copy { min-width: 0; flex: 1; }
-    .chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .chat-name { overflow: hidden; color: #29332f; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-    .chat-time { flex: none; color: #a0a9a3; font-size: 10px; }
-    .chat-bottom { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 5px; }
-    .chat-preview { overflow: hidden; color: #89938d; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-    .unread { display: grid; min-width: 18px; height: 18px; flex: none; place-items: center; padding: 0 5px; border-radius: 99px; color: white; background: var(--coral); font-size: 9px; font-weight: 700; }
-    .empty-list { padding: 28px 15px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.5; }
-    .sidebar-footer { display: flex; min-height: 58px; align-items: center; justify-content: space-between; padding: 0 20px; border-top: 1px solid var(--line); color: #96a099; font-size: 10px; }
-    .footer-mark { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-    .footer-mark span { display: grid; width: 17px; height: 17px; place-items: center; border-radius: 6px 6px 6px 2px; color: white; background: var(--coral); font-size: 10px; }
-
-    .chat-stage { position: relative; display: flex; min-width: 0; flex-direction: column; background-color: #f8f9f5; background-image: radial-gradient(#8da49521 .7px, transparent .7px); background-size: 18px 18px; }
-    .chat-header { z-index: 1; display: flex; min-height: 77px; align-items: center; gap: 12px; padding: 0 25px; border-bottom: 1px solid var(--line); background: #ffffffef; backdrop-filter: blur(12px); }
-    .back-button { display: none; }
-    .chat-head-copy { min-width: 0; flex: 1; }
-    .chat-head-name { overflow: hidden; margin: 0; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-    .chat-head-state { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--muted); font-size: 10px; }
-    .presence { width: 7px; height: 7px; border-radius: 50%; background: #5aa57a; }
-    .header-actions { display: flex; align-items: center; gap: 3px; }
-    .message-scroll { display: flex; min-height: 0; flex: 1; flex-direction: column; overflow: auto; padding: 23px clamp(18px, 5vw, 72px) 25px; scroll-behavior: smooth; }
-    .day-divider { display: flex; align-items: center; gap: 13px; margin: 2px 0 22px; color: #9ca59f; font-size: 10px; }
-    .day-divider::before, .day-divider::after { height: 1px; flex: 1; background: #e8ebe4; content: ""; }
-    .message { display: flex; max-width: min(76%, 470px); align-items: flex-end; gap: 8px; margin-bottom: 13px; animation: message-in .24s ease-out both; }
-    .message.outgoing { align-self: flex-end; flex-direction: row-reverse; }
-    .message .avatar { width: 27px; height: 27px; border-radius: 10px; font-size: 8px; }
-    .message-content { min-width: 0; }
-    .bubble { padding: 11px 14px; border: 1px solid #e8ebe5; border-radius: 4px 15px 15px 15px; color: #34413b; background: white; box-shadow: 0 2px 8px #273c2c08; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
-    .outgoing .bubble { border-color: var(--green); border-radius: 15px 4px 15px 15px; color: white; background: var(--green); }
-    .message-meta { display: flex; align-items: center; gap: 5px; margin: 5px 3px 0; color: #a0aaa3; font-size: 9px; }
-    .outgoing .message-meta { justify-content: flex-end; }
-    .read-mark { color: #4c9f79; font-size: 12px; font-weight: 700; }
-    .unread-divider { display: flex; align-items: center; gap: 10px; margin: 6px 0 19px; color: #739183; font-size: 9px; font-weight: 700; text-transform: uppercase; }
-    .unread-divider::before, .unread-divider::after { height: 1px; flex: 1; background: #dce8df; content: ""; }
-    .typing { display: none; align-items: center; gap: 4px; margin: 0 0 15px 36px; color: #8d9991; font-size: 10px; }
-    .typing.active { display: flex; }
-    .typing i { width: 4px; height: 4px; border-radius: 50%; background: #8d9991; animation: pulse 1s infinite alternate; }
-    .typing i:nth-child(2) { animation-delay: .2s; }
-    .typing i:nth-child(3) { animation-delay: .4s; }
-    .composer-wrap { padding: 12px clamp(15px, 4vw, 50px) calc(15px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, #f8f9f5 82%, #f8f9f500); }
-    .composer { display: flex; min-height: 58px; align-items: flex-end; gap: 7px; padding: 8px 9px 8px 12px; border: 1px solid #e5e9e2; border-radius: 17px; background: white; box-shadow: 0 5px 18px #283b2e0a; }
-    .composer textarea { width: 100%; min-height: 38px; max-height: 120px; flex: 1; resize: none; padding: 10px 5px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; line-height: 1.5; }
-    .composer textarea::placeholder { color: #a6afa8; }
-    .composer-tools { display: flex; align-items: center; gap: 2px; }
-    .composer .icon-button { width: 35px; height: 38px; font-size: 18px; }
-    .send-button { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border: 0; border-radius: 13px; color: white; background: var(--green); cursor: pointer; font-size: 17px; transition: background .16s, transform .16s; }
-    .send-button:hover { background: var(--green-dark); }
-    .send-button:active { transform: scale(.93); }
-    .composer-note { margin: 7px 0 0; color: #a3aca6; text-align: center; font-size: 9px; }
-    .attachment-input { display: none; }
-
-    .details-panel { min-width: 0; overflow: hidden; border-left: 1px solid var(--line); background: white; opacity: 0; transition: opacity .16s; }
-    .details-open .details-panel { opacity: 1; }
-    .details-inner { width: 286px; padding: 23px 20px; }
-    .details-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
-    .details-head h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 13px; }
-    .details-person { display: flex; flex-direction: column; align-items: center; padding: 12px 0 24px; border-bottom: 1px solid var(--line); text-align: center; }
-    .details-person .avatar { width: 74px; height: 74px; border-radius: 25px; font-size: 20px; }
-    .details-person h3 { margin: 13px 0 4px; font-size: 14px; }
-    .details-person p { margin: 0; color: var(--muted); font-size: 10px; }
-    .details-actions { display: flex; justify-content: center; gap: 20px; margin-top: 17px; }
-    .details-action { display: grid; justify-items: center; gap: 5px; color: var(--muted); font-size: 9px; }
-    .details-action .icon-button { width: 34px; height: 34px; color: var(--green); background: var(--green-pale); font-size: 16px; }
-    .details-section { padding: 18px 0; border-bottom: 1px solid var(--line); }
-    .details-section h4 { margin: 0 0 11px; color: #909b94; font-size: 9px; font-weight: 700; text-transform: uppercase; }
-    .details-section p { margin: 0; color: #59665f; font-size: 11px; line-height: 1.6; }
-    .shared-link { display: flex; align-items: center; gap: 9px; margin-top: 10px; color: #56655d; font-size: 10px; }
-    .shared-link span:first-child { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #f1f5f0; }
-    .dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 18px; color: var(--ink); box-shadow: 0 24px 80px #173a2d33; }
-    .dialog::backdrop { background: #14251e77; backdrop-filter: blur(3px); }
-    .dialog-body { padding: 23px; }
-    .dialog-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    .dialog-heading h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 17px; }
-    .field-label { display: block; margin: 0 0 7px; color: #738078; font-size: 11px; font-weight: 700; }
-    .dialog-input { width: 100%; height: 45px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; outline: none; font-size: 12px; }
-    .dialog-input:focus { border-color: #7aa18c; }
-    .dialog-submit { width: 100%; height: 44px; margin-top: 15px; border: 0; border-radius: 11px; color: white; background: var(--green); cursor: pointer; font-size: 12px; font-weight: 700; }
-    [hidden] { display: none !important; }
-    .auth-screen { display: grid; min-height: 100dvh; place-items: center; padding: 22px; background-color: var(--canvas); background-image: radial-gradient(#8da49524 .7px, transparent .7px); background-size: 18px 18px; }
-    .auth-card { width: min(420px, 100%); padding: 30px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 18px 60px #253c3012; animation: appear .35s both; }
-    .auth-brand { margin-bottom: 27px; }
-    .auth-title { margin: 0; font-family: Manrope, sans-serif; font-size: 23px; font-weight: 800; }
-    .auth-copy { margin: 8px 0 22px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-    .auth-form { display: grid; gap: 12px; }
-    .auth-form .dialog-input { height: 47px; }
-    .auth-error { min-height: 18px; margin: 12px 0 0; color: #b94e42; font-size: 11px; line-height: 1.5; }
-    .auth-switch { margin: 16px 0 0; color: var(--muted); text-align: center; font-size: 11px; }
-    .text-button { padding: 4px; border: 0; color: var(--green); background: transparent; cursor: pointer; font-size: inherit; font-weight: 700; }
-    .contact-hint { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
-    .user-results { display: grid; max-height: 180px; gap: 4px; overflow: auto; margin-top: 8px; }
-    .user-result { display: flex; align-items: center; gap: 9px; padding: 8px; border: 0; border-radius: 10px; background: #f5f7f3; cursor: pointer; text-align: left; }
-    .user-result:hover { background: var(--green-pale); }
-    .user-result .avatar { width: 32px; height: 32px; border-radius: 11px; font-size: 10px; }
-    .user-result-copy { display: grid; gap: 2px; font-size: 11px; }
-    .user-result-copy small { color: var(--muted); font-size: 9px; }
-    .toast { position: fixed; z-index: 5; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); max-width: calc(100% - 36px); padding: 11px 15px; border-radius: 11px; color: white; background: #293b33; box-shadow: 0 8px 24px #172a2030; font-size: 11px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes message-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulse { to { opacity: .35; transform: translateY(-2px); } }
-
-    @media (max-width: 1050px) {
-      .app-shell, .app-shell.details-open { grid-template-columns: 310px minmax(0, 1fr); }
-      .details-panel { display: none; }
-    }
-    @media (max-width: 680px) {
-      .app-shell, .app-shell.details-open { position: relative; display: block; min-height: 0; }
-      .sidebar { width: 100%; height: 100%; border-right: 0; }
-      .chat-stage { display: none; width: 100%; height: 100%; }
-      .app-shell.mobile-chat-open .sidebar { display: none; }
-      .app-shell.mobile-chat-open .chat-stage { display: flex; }
-      .brand-bar { height: 68px; }
-      .profile-row { padding-top: 15px; }
-      .chat-header { min-height: 66px; padding: 0 12px; gap: 8px; }
-      .back-button { display: inline-grid; width: 34px; height: 38px; margin-left: -5px; }
-      .chat-header > .avatar { width: 39px; height: 39px; border-radius: 14px; }
-      .header-actions { gap: 0; }
-      .header-actions .icon-button { width: 34px; }
-      .message-scroll { padding: 20px 14px 20px; }
-      .message { max-width: 86%; }
-      .composer-wrap { padding-right: 10px; padding-left: 10px; }
-      .composer .icon-button { width: 32px; }
-      .sidebar-footer { min-height: 51px; }
-      .auth-screen { padding: 15px; }
-      .auth-card { padding: 24px 20px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Boogram</title>
+  <meta name="description" content="Boogram: private chats, 3D gifts and stickers">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Boogram">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/static/icons/icon-64.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ version }}">
+  <link rel="stylesheet" href="/static/css/market.css?v={{ version }}">
+  <link rel="stylesheet" href="/static/css/play.css?v={{ version }}">
+  <script>window.BOOGRAM = { assets: "/static/", version: "{{ version }}", socket: "{{ socket }}" };</script>
 </head>
 <body>
-  <main class="auth-screen" id="auth-screen">
-    <section class="auth-card" aria-labelledby="auth-title">
-      <a class="brand auth-brand" href="#" aria-label="Boogram"><span class="brand-mark" aria-hidden="true">b</span>boogram</a>
-      <h1 class="auth-title" id="auth-title">Your people, right here.</h1>
-      <p class="auth-copy" id="auth-copy">Sign in to pick up where your conversations left off.</p>
-      <form class="auth-form" id="login-form">
-        <label><span class="field-label">Username</span><input class="dialog-input" name="username" minlength="3" maxlength="24" autocomplete="username" required></label>
-        <label><span class="field-label">Password</span><input class="dialog-input" name="password" type="password" minlength="10" autocomplete="current-password" required></label>
-        <button class="dialog-submit" type="submit">Sign in</button>
-      </form>
-      <form class="auth-form" id="register-form" hidden>
-        <label><span class="field-label">Display name</span><input class="dialog-input" name="display_name" maxlength="48" autocomplete="name" required></label>
-        <label><span class="field-label">Username</span><input class="dialog-input" name="username" minlength="5" maxlength="25" pattern="^[A-Za-z][A-Za-z0-9_]{4,24}$" autocomplete="username" required></label>
-        <label><span class="field-label">Password</span><input class="dialog-input" name="password" type="password" minlength="10" maxlength="256" autocomplete="new-password" required></label>
-        <button class="dialog-submit" type="submit">Create account</button>
-      </form>
-      <p class="auth-error" id="auth-error" role="alert"></p>
-      <p class="auth-switch" id="auth-switch">New to Boogram? <button class="text-button" id="show-register" type="button">Create an account</button></p>
-    </section>
-  </main>
-  <div class="app-shell" id="app-shell" hidden>
-    <aside class="sidebar" id="sidebar" aria-label="Chats">
-      <div class="brand-bar">
-        <a class="brand" href="#" aria-label="Boogram home"><span class="brand-mark" aria-hidden="true">b</span>boogram</a>
-        <button class="icon-button" id="new-chat-button" type="button" title="New chat" aria-label="New chat">＋</button>
-      </div>
-      <div class="profile-row">
-        <div class="avatar round" id="profile-avatar" style="--avatar-bg:#d97762;--avatar-ink:#fff">?</div>
-        <div class="profile-copy"><p class="profile-name" id="profile-name"></p><p class="profile-state" id="profile-handle"></p></div>
-        <button class="icon-button" id="profile-menu" type="button" title="Sign out" aria-label="Sign out">↪</button>
-      </div>
-      <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="chat-search" type="search" placeholder="Search people or messages" autocomplete="off" aria-label="Search chats"></label>
-      <div class="filter-tabs" role="tablist" aria-label="Chat filters">
-        <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">All chats</button>
-        <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="unread">Unread</button>
-        <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="online">Online</button>
-      </div>
-      <div class="section-label"><span>Recent</span><span class="count" id="chat-count"></span></div>
-      <div class="chat-list" id="chat-list" role="list"></div>
-      <div class="sidebar-footer"><span class="footer-mark"><span>b</span> made for your people</span><span>Boogram 1.0</span></div>
-    </aside>
+  <!--APP-->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="coin-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48bff"/><stop offset=".55" stop-color="#7a5cf5"/><stop offset="1" stop-color="#4f7dff"/></linearGradient>
+  </defs></svg>
 
-    <main class="chat-stage" id="chat-stage" aria-label="Conversation">
-      <header class="chat-header">
-        <button class="icon-button back-button" id="back-button" type="button" title="Back to chats" aria-label="Back to chats">‹</button>
-        <div id="header-avatar"></div>
-        <div class="chat-head-copy"><h1 class="chat-head-name" id="header-name"></h1><p class="chat-head-state" id="header-state"></p></div>
-        <div class="header-actions">
-          <button class="icon-button" id="search-in-chat" type="button" title="Search this chat" aria-label="Search this chat">⌕</button>
-          <button class="icon-button" id="details-toggle" type="button" title="Chat details" aria-label="Chat details">ⓘ</button>
-          <button class="icon-button" id="more-options" type="button" title="More options" aria-label="More options">···</button>
+  <main id="auth" hidden></main>
+
+  <div id="app" class="app" hidden>
+    <aside id="side">
+      <section class="view" id="view-chats">
+        <header class="list-head">
+          <button type="button" class="glass round" id="bonus-button" data-i="gift" data-t-label="daily.title"><i class="dot" id="bonus-dot" hidden></i></button>
+          <h1 id="list-title" data-t="tab.chats"></h1>
+          <button type="button" class="glass round" id="new-chat" data-i="compose" data-t-label="chats.new"></button>
+        </header>
+        <div class="search-line"><label class="field"><span data-i="search"></span><input id="chat-search" type="search" data-t-placeholder="search.placeholder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><button type="button" class="text-button" id="search-cancel" data-t="cancel"></button></div>
+        <div class="folders" id="folders" role="tablist">
+          <button type="button" role="tab" aria-selected="true" class="active" data-folder="all"><span data-t="folder.all"></span></button>
+          <button type="button" role="tab" aria-selected="false" data-folder="unread"><span data-t="folder.unread"></span><em id="folder-unread"></em></button>
+          <button type="button" role="tab" aria-selected="false" data-folder="online"><span data-t="folder.online"></span></button>
         </div>
-      </header>
-      <div class="message-scroll" id="message-scroll" aria-live="polite"></div>
-      <div class="typing" id="typing-indicator" aria-hidden="true"><i></i><i></i><i></i><span>Boogram is thinking</span></div>
-      <div class="composer-wrap">
-        <form class="composer" id="composer-form">
-          <input class="attachment-input" id="attachment-input" type="file">
-          <button class="icon-button" id="attach-button" type="button" title="Attach a file" aria-label="Attach a file">＋</button>
-          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
-          <div class="composer-tools"><button class="icon-button" id="emoji-button" type="button" title="Add a smile" aria-label="Add a smile">☺</button><button class="send-button" type="submit" title="Send message" aria-label="Send message">➤</button></div>
-        </form>
-          <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
-      </div>
-    </main>
+        <div class="page" id="chat-list"></div>
+      </section>
 
-    <aside class="details-panel" id="details-panel" aria-label="Chat details">
-      <div class="details-inner" id="details-inner"></div>
+      <section class="view" id="view-contacts" hidden>
+        <header class="list-head"><h1 data-t="tab.contacts"></h1></header>
+        <div class="page">
+          <div class="card list-actions" id="contact-actions">
+            <button type="button" class="line" data-find><i class="tile" style="--tile:#2f8ff0" data-i="search"></i><span><b data-t="contacts.find"></b></span></button>
+            <button type="button" class="line" data-invite><i class="tile" style="--tile:#23a86b" data-i="share"></i><span><b data-t="invite.title"></b></span></button>
+            <button type="button" class="line" data-saved><i class="tile" style="--tile:#8a5cf5" data-i="bookmark"></i><span><b data-t="saved.title"></b></span></button>
+          </div>
+          <div id="contact-list"></div>
+        </div>
+      </section>
+
+      <section class="view grouped" id="view-settings" hidden>
+        <header class="list-head"><h1 data-t="tab.settings"></h1></header>
+        <div class="page" id="settings-page"></div>
+      </section>
+
+      <section class="view grouped" id="view-profile" hidden><div class="page" id="profile-page"></div></section>
     </aside>
+
+    <section id="stage">
+      <div id="stage-empty"><span data-t="chats.choose"></span></div>
+      <div id="view-chat" hidden>
+        <div class="wallpaper" id="wallpaper"></div>
+        <header class="chat-head">
+          <button type="button" class="glass round" id="back" data-t-label="back"><span data-i="back"></span><em id="back-count"></em></button>
+          <button type="button" class="glass" id="chat-title"></button>
+          <button type="button" class="glass round" id="chat-avatar" data-t-label="profile.open"></button>
+        </header>
+        <div class="under-head">
+          <div class="glass" id="chat-search-bar" hidden><span data-i="search"></span><input type="search" data-t-placeholder="search.inChat" autocomplete="off"><small></small><button type="button" data-step="1" data-i="up" data-t-label="search.older"></button><button type="button" data-step="-1" data-i="down" data-t-label="search.newer"></button><button type="button" data-close-search data-i="close" data-t-label="close"></button></div>
+          <div class="glass" id="pinned-bar" hidden><i></i><span></span><button type="button" data-unpin data-i="close" data-t-label="menu.unpin"></button></div>
+        </div>
+        <div id="scroll"><div id="log" aria-live="polite"></div></div>
+        <button type="button" class="glass round" id="to-bottom" data-t-label="chat.toBottom"><i data-i="down"></i><span></span></button>
+        <footer class="chat-foot">
+          <button type="button" class="glass" id="read-only" hidden></button>
+          <form id="composer" autocomplete="off">
+            <div class="glass" id="reply-bar" hidden><span class="bar-icon"></span><span class="bar-text"></span><button type="button" data-cancel-bar data-i="close" data-t-label="cancel"></button></div>
+            <div class="composer-line">
+              <button type="button" class="glass round" id="attach-button" data-i="attach" data-t-label="attach"></button>
+              <div class="glass message-box">
+                <textarea id="message-input" rows="1" maxlength="4000" data-t-placeholder="chat.placeholder" data-t-label="chat.placeholder" enterkeyhint="enter"></textarea>
+                <button type="button" id="gift-button" data-i="gift" data-t-label="attach.gift"></button>
+                <button type="button" id="emoji-button" data-i="smile" data-t-label="panel.emoji"></button>
+              </div>
+              <button type="button" class="glass round" id="mic-button" data-i="mic" data-t-label="voice.record"></button>
+              <button type="submit" class="round" id="send-button" data-i="send" data-t-label="send"></button>
+              <div class="glass record-line"><i id="record-dot"></i><b id="record-time">0:00</b><button type="button" class="text-button danger" id="record-cancel" data-t="cancel"></button><button type="button" class="round" id="record-send" data-i="send" data-t-label="send"></button></div>
+            </div>
+          </form>
+          <div id="emoji-panel" hidden></div>
+        </footer>
+        <input type="file" id="photo-input" accept="image/*" multiple hidden>
+      </div>
+    </section>
+
+    <section id="view-upgrade" hidden>
+      <header class="work-head"><h1 data-t="tab.upgrade"></h1><button type="button" class="round" data-history data-i="history" data-t-label="history.title"></button><button type="button" class="round" data-fair data-i="shield" data-t-label="fair.title"></button><button type="button" class="balance" id="work-balance" data-t-label="wallet.title"></button></header>
+      <div id="work-scroll">
+        <div class="segments" id="work-modes"><button type="button" data-mode="games" class="active"><span data-i="gamepad"></span><b data-t="games.title"></b></button><button type="button" data-mode="upgrader"><span data-i="upgrade"></span><b data-t="upgrader.title"></b></button><button type="button" data-mode="craft"><span data-i="cauldron"></span><b data-t="craft.title"></b></button></div>
+        <div id="arcade"></div>
+        <div id="feed" data-scroll-x hidden></div>
+        <div id="upgrader">
+          <div id="wheel"><div id="wheel-core" class="empty"><div id="wheel-model"></div></div><svg id="wheel-ring" viewBox="0 0 320 320" aria-hidden="true"></svg><div class="wheel-text"><b id="chance">?</b><small id="chance-label"></small></div></div>
+          <p id="roll-note" aria-live="polite"></p>
+          <div id="zone-tools"><div id="zone-count" role="group"></div><div id="zone-side" role="group"></div></div>
+          <div class="versus"><button type="button" class="stake" id="stake-card"></button><b id="versus">→</b><button type="button" class="stake" id="target-card"></button></div>
+          <div class="chips" id="multipliers" data-scroll-x></div>
+          <label class="boo-line"><span data-t="upgrader.addBoo"></span><b id="boo-added"></b><input type="range" id="boo-range" min="0" max="0" step="1" value="0"></label>
+          <label class="switch-line fast"><span data-t="upgrader.fast"></span><input type="checkbox" id="fast"><i></i></label>
+          <div class="tab-line" id="work-tabs"><button type="button" data-list="mine" class="active"><span data-t="upgrader.mine"></span> <em id="mine-count"></em></button><button type="button" data-list="targets"><span data-t="upgrader.targets"></span></button></div>
+          <div class="chips kinds" id="target-kinds" data-scroll-x hidden></div>
+          <div class="pick-grid" id="work-list"></div>
+        </div>
+        <div id="craft" hidden>
+          <div class="brew-stage"><div id="brew-slots"></div><div id="pot"></div></div>
+          <div id="brew-odds"></div>
+          <div class="list-title" data-t="craft.pick"></div>
+          <div class="pick-grid" id="brew-list"></div>
+        </div>
+      </div>
+      <div class="work-foot"><button type="button" class="big-button shine" id="work-button" disabled></button></div>
+    </section>
+
+    <nav id="tabs" class="glass" data-t-label="tabs">
+      <button type="button" data-tab="chats" class="active"><span data-i="chats"></span><b data-t="tab.chats"></b><em id="tab-unread"></em></button>
+      <button type="button" data-tab="contacts"><span data-i="contacts"></span><b data-t="tab.contacts"></b></button>
+      <button type="button" data-tab="upgrade" class="special"><span data-i="gamepad"></span><b data-t="tab.upgrade"></b></button>
+      <button type="button" data-tab="settings"><span data-i="settings"></span><b data-t="tab.settings"></b></button>
+      <button type="button" data-tab="profile"><span data-i="wear"></span><b data-t="tab.profile"></b></button>
+    </nav>
   </div>
+  <!--/APP-->
 
-  <dialog class="dialog" id="new-chat-dialog">
-    <form class="dialog-body" id="new-chat-form">
-      <div class="dialog-heading"><h2>Start a conversation</h2><button class="icon-button" id="close-dialog" type="button" title="Close" aria-label="Close">×</button></div>
-      <label class="field-label" for="contact-name">Boogram username</label>
-      <input class="dialog-input" id="contact-name" name="username" maxlength="24" placeholder="Find someone by username" required autocomplete="off">
-      <p class="contact-hint" id="contact-hint">Search existing members, or enter their exact username.</p>
-      <div class="user-results" id="user-results"></div>
-      <button class="dialog-submit" type="submit">Start chatting</button>
-    </form>
-  </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script type="application/x-boogram-prototype">
-    (() => {
-      const storageKey = 'boogram-messages-v1';
-      const initialChats = [
-        { id: 'maya', name: 'Maya Chen', initials: 'MC', color: '#cf7d5f', online: true, group: false, about: 'Probably finding a new coffee spot or planning a weekend escape.', preview: 'The little bookshop on Pine is perfect.', time: '10:42', unread: 2, pinned: true, messages: [
-          { from: 'them', text: 'Morning! I found that little bookshop you were telling me about.', time: '10:32' },
-          { from: 'me', text: 'Oh, the one with the tiny cafe in the back?', time: '10:35' },
-          { from: 'them', text: 'That one! Their window seats are so good. We should go this weekend ☀️', time: '10:42' },
-          { from: 'them', text: 'The little bookshop on Pine is perfect.', time: '10:42' }
-        ] },
-        { id: 'weekend', name: 'Weekend people', initials: 'WP', color: '#7c8fbb', online: false, group: true, about: 'A plan is just a group chat with snacks.', preview: 'Sam: Saturday hike, then tacos?', time: '09:18', unread: 3, pinned: true, messages: [
-          { from: 'them', text: 'I checked the trail. It should be dry by Saturday.', time: '09:12' },
-          { from: 'them', text: 'Sam: Saturday hike, then tacos?', time: '09:18' }
-        ] },
-        { id: 'leo', name: 'Leo Park', initials: 'LP', color: '#508d81', online: true, group: false, about: 'Making things, breaking things, making them better.', preview: 'Sent you the playlist 🎧', time: 'Yesterday', unread: 0, pinned: false, messages: [
-          { from: 'them', text: 'Sent you the playlist 🎧', time: 'Yesterday' }
-        ] },
-        { id: 'sunday', name: 'Sunday Table', initials: 'ST', color: '#d5a84e', online: false, group: true, about: 'The standing invitation for good food and better company.', preview: 'You: I can bring something sweet.', time: 'Yesterday', unread: 0, pinned: false, messages: [
-          { from: 'me', text: 'I can bring something sweet.', time: 'Yesterday' }
-        ] },
-        { id: 'nina', name: 'Nina Alvarez', initials: 'NA', color: '#aa7fa0', online: false, group: false, about: 'Currently learning to bake bread. Results vary.', preview: 'Haha, deal. See you there!', time: 'Mon', unread: 0, pinned: false, messages: [
-          { from: 'them', text: 'Haha, deal. See you there!', time: 'Mon' }
-        ] },
-        { id: 'studio', name: 'Studio pals', initials: 'SP', color: '#718d9c', online: false, group: true, about: 'A small group for sharing works in progress.', preview: 'I added the new colors to the board.', time: 'Mon', unread: 0, pinned: false, messages: [
-          { from: 'them', text: 'I added the new colors to the board.', time: 'Mon' }
-        ] }
-      ];
-      const $ = (selector) => document.querySelector(selector);
-      const shell = $('#app-shell');
-      const chatList = $('#chat-list');
-      const messageScroll = $('#message-scroll');
-      const messageInput = $('#message-input');
-      const dialog = $('#new-chat-dialog');
-      let activeFilter = 'all';
-      let searchTerm = '';
-      let toastTimer;
-      let chats;
-      let activeId;
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey));
-        chats = Array.isArray(saved?.chats) && saved.chats.length ? saved.chats : initialChats;
-        activeId = chats.some((chat) => chat.id === saved?.activeId) ? saved.activeId : chats[0].id;
-      } catch {
-        chats = initialChats;
-        activeId = chats[0].id;
-      }
-
-      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
-      const initialsFor = (name) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-      const activeChat = () => chats.find((chat) => chat.id === activeId) || chats[0];
-      const lastMessage = (chat) => chat.messages[chat.messages.length - 1];
-      const timestamp = (message) => message?.time?.includes('T') ? new Date(message.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : message?.time || '';
-      const avatar = (chat, extra = '') => `<div class="avatar ${extra}" style="--avatar-bg:${escapeHtml(chat.color || '#668c7b')}">${escapeHtml(chat.initials || initialsFor(chat.name))}${chat.online ? '<span class="online-dot"></span>' : ''}</div>`;
-
-      function save() {
-        try { localStorage.setItem(storageKey, JSON.stringify({ chats, activeId })); } catch { notify('Your browser could not save this conversation.'); }
-      }
-
-      function notify(message) {
-        const toast = $('#toast');
-        toast.textContent = message;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
-      }
-
-      function renderChats() {
-        const filtered = chats
-          .filter((chat) => activeFilter !== 'unread' || chat.unread > 0)
-          .filter((chat) => activeFilter !== 'groups' || chat.group)
-          .filter((chat) => !searchTerm || `${chat.name} ${chat.messages.map((message) => message.text).join(' ')}`.toLowerCase().includes(searchTerm));
-        filtered.sort((first, second) => Number(second.pinned) - Number(first.pinned));
-        $('#chat-count').textContent = filtered.length ? `${filtered.length}` : '';
-        chatList.innerHTML = filtered.length ? filtered.map((chat, index) => {
-          const last = lastMessage(chat);
-          const preview = last ? `${last.from === 'me' ? 'You: ' : ''}${last.text}` : 'Start a conversation';
-          return `<button class="chat-row ${chat.id === activeId ? 'selected' : ''}" type="button" role="listitem" data-chat-id="${escapeHtml(chat.id)}" style="animation-delay:${index * 35}ms">${avatar(chat)}<span class="chat-copy"><span class="chat-heading"><span class="chat-name">${escapeHtml(chat.name)}</span><span class="chat-time">${escapeHtml(chat.time || timestamp(last))}</span></span><span class="chat-bottom"><span class="chat-preview">${escapeHtml(preview)}</span>${chat.unread ? `<span class="unread">${chat.unread}</span>` : ''}</span></span></button>`;
-        }).join('') : '<p class="empty-list">No conversations found.<br>Try a different search.</p>';
-      }
-
-      function renderMessages() {
-        const chat = activeChat();
-        if (!chat) return;
-        $('#header-avatar').innerHTML = avatar(chat, 'small');
-        $('#header-name').textContent = chat.name;
-        $('#header-state').innerHTML = chat.group ? '<span>Group conversation</span>' : chat.online ? '<span class="presence"></span><span>Online now</span>' : '<span>Last seen recently</span>';
-        const messages = chat.messages;
-        messageScroll.innerHTML = `<div class="day-divider">Today</div>${messages.map((message, index) => {
-          const outgoing = message.from === 'me';
-          const senderAvatar = outgoing ? '<div class="avatar" style="--avatar-bg:#d97762">AL</div>' : avatar(chat);
-          const separator = !outgoing && chat.unread && index === messages.length - chat.unread ? '<div class="unread-divider">New messages</div>' : '';
-          return `${separator}<article class="message ${outgoing ? 'outgoing' : ''}" style="animation-delay:${Math.min(index * 35, 250)}ms">${senderAvatar}<div class="message-content"><div class="bubble">${escapeHtml(message.text)}</div><div class="message-meta"><time>${escapeHtml(timestamp(message))}</time>${outgoing ? '<span class="read-mark" aria-label="Read">✓✓</span>' : ''}</div></div></article>`;
-        }).join('')}`;
-        if (chat.unread) { chat.unread = 0; save(); }
-        renderChats();
-        renderDetails();
-        messageScroll.scrollTop = messageScroll.scrollHeight;
-      }
-
-      function renderDetails() {
-        const chat = activeChat();
-        if (!chat) return;
-        $('#details-inner').innerHTML = `<div class="details-head"><h2>Conversation info</h2><button class="icon-button" id="details-close" type="button" title="Close details" aria-label="Close details">×</button></div><div class="details-person">${avatar(chat)}<h3>${escapeHtml(chat.name)}</h3><p>${chat.group ? 'Group conversation' : chat.online ? 'Online now' : 'Last seen recently'}</p><div class="details-actions"><div class="details-action"><button class="icon-button" type="button" aria-label="Mute chat">♩</button>Mute</div><div class="details-action"><button class="icon-button" type="button" aria-label="Search messages">⌕</button>Search</div><div class="details-action"><button class="icon-button" type="button" aria-label="More options">···</button>More</div></div></div><section class="details-section"><h4>${chat.group ? 'About this group' : 'About'}</h4><p>${escapeHtml(chat.about || 'A new conversation on Boogram.')}</p></section><section class="details-section"><h4>Shared media</h4><div class="shared-link"><span>▧</span><span>No shared media yet</span></div></section><section class="details-section"><h4>Privacy</h4><p>Messages in this demo are saved only in this browser.</p></section>`;
-        $('#details-close').addEventListener('click', () => shell.classList.remove('details-open'));
-      }
-
-      function selectChat(id) {
-        activeId = id;
-        shell.classList.add('mobile-chat-open');
-        save();
-        renderChats();
-        renderMessages();
-      }
-
-      function sendMessage(text) {
-        const cleaned = text.trim();
-        if (!cleaned) return;
-        const chat = activeChat();
-        const time = new Date().toISOString();
-        chat.messages.push({ from: 'me', text: cleaned, time });
-        chat.preview = cleaned;
-        chat.time = timestamp({ time });
-        chat.unread = 0;
-        save();
-        renderMessages();
-        messageInput.value = '';
-        messageInput.style.height = 'auto';
-        messageInput.focus();
-      }
-
-      chatList.addEventListener('click', (event) => {
-        const row = event.target.closest('[data-chat-id]');
-        if (row) selectChat(row.dataset.chatId);
-      });
-      $('.filter-tabs').addEventListener('click', (event) => {
-        const tab = event.target.closest('[data-filter]');
-        if (!tab) return;
-        activeFilter = tab.dataset.filter;
-        const selectedTab = $('.filter-tab.active');
-        selectedTab?.classList.remove('active');
-        selectedTab?.setAttribute('aria-selected', 'false');
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        renderChats();
-      });
-      $('#chat-search').addEventListener('input', (event) => { searchTerm = event.target.value.trim().toLowerCase(); renderChats(); });
-      $('#composer-form').addEventListener('submit', (event) => { event.preventDefault(); sendMessage(messageInput.value); });
-      messageInput.addEventListener('input', () => { messageInput.style.height = 'auto'; messageInput.style.height = `${Math.min(messageInput.scrollHeight, 120)}px`; });
-      messageInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(messageInput.value); }
-      });
-      $('#emoji-button').addEventListener('click', () => { messageInput.value += '☺'; messageInput.focus(); });
-      $('#attach-button').addEventListener('click', () => $('#attachment-input').click());
-      $('#attachment-input').addEventListener('change', (event) => {
-        const file = event.target.files[0];
-        if (file) sendMessage(`Shared a file: ${file.name}`);
-        event.target.value = '';
-      });
-      $('#new-chat-button').addEventListener('click', () => { dialog.showModal(); $('#contact-name').focus(); });
-      $('#close-dialog').addEventListener('click', () => dialog.close());
-      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-      $('#new-chat-form').addEventListener('submit', (event) => {
-        event.preventDefault();
-        const name = $('#contact-name').value.trim();
-        if (!name) return;
-        const colors = ['#d97762', '#508d81', '#7c8fbb', '#aa7fa0', '#d5a84e'];
-        const chat = { id: `chat-${Date.now()}`, name, initials: initialsFor(name), color: colors[chats.length % colors.length], online: false, group: false, about: 'A new conversation on Boogram.', preview: '', time: 'Now', unread: 0, pinned: false, messages: [] };
-        chats.unshift(chat);
-        $('#contact-name').value = '';
-        dialog.close();
-        selectChat(chat.id);
-        messageInput.focus();
-      });
-      $('#details-toggle').addEventListener('click', () => shell.classList.toggle('details-open'));
-      $('#back-button').addEventListener('click', () => shell.classList.remove('mobile-chat-open'));
-      $('#search-in-chat').addEventListener('click', () => {
-        const search = $('#chat-search');
-        search.focus();
-        search.value = activeChat().name;
-        searchTerm = search.value.toLowerCase();
-        renderChats();
-        shell.classList.remove('mobile-chat-open');
-      });
-      $('#profile-menu').addEventListener('click', () => notify('Profile settings are coming soon.'));
-      $('#more-options').addEventListener('click', () => notify('More chat options are coming soon.'));
-
-      renderChats();
-      renderMessages();
-    })();
-  </script>
-  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-  <script src="{{ url_for('static', filename='boogram.js') }}"></script>
+  <script src="{{ socket }}"></script>
+  {% for script in ["icons", "core", "i18n", "offline", "letters", "qr", "fx", "ui", "wallpaper", "gift3d", "giftview", "chats", "chat", "profile", "gifts", "market", "names", "wallet", "games", "workshop", "app"] %}<script src="/static/js/{{ script }}.js?v={{ version }}"></script>
+  {% endfor %}<script>Boo.start();</script>
 </body>
 </html>
